@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Imperio del Té</title>
+<style>
+:root{--bg:#eef2ef;--cd:#fbfdfc;--ink:#1c2a26;--mu:#6b7b75;--jd:#2c6e5c;--am:#b5621a;--bd:#d5ded9;--no:#e4eae7;--sf:Georgia,"Iowan Old Style",serif}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1614;--cd:#16211e;--ink:#e3ece8;--mu:#8da39b;--jd:#5fb59b;--am:#e6a653;--bd:#26362f;--no:#1c2925}}
+*{box-sizing:border-box;margin:0}
+body{font:14px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(58px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--cd);border-bottom:1px solid var(--bd);padding:calc(8px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) 7px calc(12px + env(safe-area-inset-left,0px))}
+.top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#co{font:700 26px var(--sf);color:var(--jd)}
+#ps{color:var(--am);font-weight:600}
+.st{margin-left:auto;display:flex;gap:12px;color:var(--mu);font-size:12px;flex-wrap:wrap}
+.st b{color:var(--ink);font-weight:600}
+.rk{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:12px}
+.rk span{white-space:nowrap}#rn{font-weight:600}
+.pb{flex:1;height:6px;background:var(--no);border-radius:3px;overflow:hidden;min-width:40px}
+#pf{height:100%;width:0;background:var(--jd);transition:width .3s}
+.by{display:flex;gap:2px;background:var(--no);border-radius:6px;padding:2px}
+.by button{border:0;background:none;padding:2px 8px;border-radius:5px;font-size:12px;color:var(--mu)}
+.by button.on{background:var(--cd);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--bd)}
+[hidden]{display:none!important}
+.gl{margin-top:5px;font-size:12px;background:var(--no);border-radius:6px;padding:4px 8px;border-left:3px solid var(--am)}
+main{padding:10px calc(10px + env(safe-area-inset-right,0px)) 10px calc(10px + env(safe-area-inset-left,0px));display:grid;gap:10px;max-width:1200px;margin:auto}
+.p{display:none;background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:10px}
+.p.on{display:block}
+.p h2{font:600 15px var(--sf);margin-bottom:6px;display:flex;justify-content:space-between;align-items:baseline}
+.p h2 small{font:12px system-ui;color:var(--mu)}
+#clk{width:100%;border:1px solid var(--jd);background:var(--no);border-radius:10px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .06s;user-select:none}
+#clk:active{transform:scale(.97)}
+#clk i{font-size:38px;font-style:normal}#clk b{font:600 16px var(--sf)}#clk small{color:var(--mu)}
+.hint{color:var(--mu);font-size:12px;margin-top:6px}
+.row{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--bd)}
+.row:first-of-type{border-top:0}
+.row.lk{opacity:.5}
+.e{font-size:22px;width:28px;text-align:center}
+.m{flex:1;min-width:0}.m b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m b em{font-style:normal;color:var(--am);margin-left:4px}
+.m small{color:var(--mu);font-size:12px}
+.bt{min-width:116px;border:1px solid var(--jd);background:var(--jd);color:#fff;border-radius:8px;padding:4px 8px;text-align:right;line-height:1.2}
+@media(prefers-color-scheme:dark){.bt{color:#0e1614}}
+.bt small{display:block;font-size:11px;opacity:.85}
+.bt.no{background:none;color:var(--mu);border-color:var(--bd)}
+.bt:focus-visible,#clk:focus-visible,.by button:focus-visible,.up:focus-visible,nav button:focus-visible{outline:2px solid var(--am);outline-offset:2px}
+#ups{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.up{text-align:left;border:1px solid var(--bd);background:var(--cd);border-radius:8px;padding:6px 8px}
+.up b{display:block;font-size:13px}.up span{font-size:12px;color:var(--mu)}.up i{display:block;font-style:normal;font-size:12px;color:var(--am);font-weight:600}
+.up.no{opacity:.55}
+.empty{color:var(--mu);font-size:12px}
+.ac{display:flex;gap:8px;padding:4px 0;border-top:1px solid var(--bd);opacity:.5}.ac:first-child{border-top:0}.ac.on{opacity:1}.ac i{font-style:normal;width:18px;text-align:center}.ac small{display:block;color:var(--mu);font-size:12px}#alist{max-height:300px;overflow:auto}
+.pg{margin-top:10px;padding-top:8px;border-top:1px solid var(--bd)}
+.pg button,.ft button{border:1px solid var(--am);background:none;color:var(--am);border-radius:8px;padding:6px 10px;font-weight:600;margin-top:6px}
+.pg button:disabled{opacity:.4;cursor:default;border-color:var(--bd);color:var(--mu)}
+.ft{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.ft button{border-color:var(--bd);color:var(--mu);font-weight:400;padding:3px 8px;margin:0;font-size:12px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);background:var(--cd);border-top:1px solid var(--bd);z-index:6}
+nav button{flex:1;border:0;background:none;padding:8px 0;font-size:12px;color:var(--mu)}
+nav button.on{color:var(--jd);font-weight:700;box-shadow:inset 0 2px var(--jd)}
+.fl{position:fixed;pointer-events:none;font-weight:700;color:var(--am);animation:fl .8s ease-out forwards;z-index:9}
+@keyframes fl{to{transform:translateY(-46px);opacity:0}}
+#ts{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:7px 14px;border-radius:8px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:10;max-width:90vw;text-align:center}
+#ts.on{opacity:1}
+#nx{margin-top:10px}
+@media(min-width:900px){
+ #nx{display:none}nav{display:none}body{padding-bottom:10px}
+ .p{display:block}
+ main{grid-template-columns:300px 1fr 1fr;grid-template-areas:"h t w" "u t w" "a t w";align-items:start}
+ #h{grid-area:h}#t{grid-area:t}#w{grid-area:w}#u{grid-area:u}#a{grid-area:a}
+ #ups{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.fl{animation:none;opacity:0}#pf{transition:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><span id="co">0</span><span id="ps">0/s</span>
+  <div class="st"><span>Cosecha <b id="cv">1</b></span><span>Legado <b id="lg">0</b> <b id="lm"></b></span><span>Total <b id="al">0</b></span></div></div>
+ <div class="rk"><span id="rn"></span><div class="pb"><div id="pf"></div></div><span id="rx"></span>
+  <div class="by" id="by" hidden><button data-b="1" class="on">×1</button><button data-b="10">×10</button><button data-b="100">×100</button><button data-b="0">Máx</button></div></div>
+ <div class="gl" id="gl"></div>
+</header>
+<main>
+ <section class="p on" id="h"><button id="clk"><i>🍃</i><b>Recolectar hojas</b><small id="cs"></small></button>
+  <div id="nx"><h2>Siguiente compra <small>lo que puedes pagar o casi</small></h2><div id="nxl"></div></div>
+  <p class="hint">También puedes pulsar la barra espaciadora.</p>
+  <div class="ft"><button id="sv">Guardar</button><button id="ex">Exportar</button><button id="im">Importar</button><button id="rs">Borrar partida</button></div></section>
+ <section class="p" id="t"><h2>Tés <small id="tt"></small></h2><div id="tl"></div></section>
+ <section class="p" id="w" hidden><h2>Teaware <small id="wt"></small></h2><div id="wl"></div></section>
+ <section class="p" id="u" hidden><h2>Mejoras</h2><div id="ups"></div><p class="empty" id="ue"></p>
+  <div class="pg"><h2>Dinastía <small id="pn"></small></h2><p class="hint" id="pd"></p><button id="pb" disabled>Fundar dinastía</button></div></section>
+ <section class="p" id="a"><h2>Logros <small id="at"></small></h2><div id="alist"></div></section>
+</main>
+<nav id="nv"><button data-t="h" class="on">Cosecha</button><button data-t="t">Tés</button><button data-t="w">Teaware</button><button data-t="u">Mejoras</button><button data-t="a">Logros</button></nav>
+<div id="ts"></div>
+<script>
+const $=s=>document.querySelector(s),KEY='imperioTe1',SU=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
+function f(x){if(!isFinite(x))return'∞';if(x<1e3){let t=x.toFixed(x<10?2:x<100?1:0);if(t.includes('.'))t=t.replace(/\.?0+$/,'');return t.replace('.',',')}
+ const e=Math.floor(Math.log10(x)/3);return e<SU.length?(x/1e3**e).toFixed(2).replace('.',',')+' '+SU[e]:x.toExponential(2).replace('e+','e').replace('.',',')}
+const TEA=[['🧺','Recolector de hojas'],['🤍','Té blanco'],['🍃','Té verde'],['🌼','Té amarillo'],['🍂','Oolong'],['☕','Té negro'],['🟤','Pu-erh añejo'],['🌙','Té lunar ✦'],['🌌','Té de nebulosa ✦'],['⏳','Té del tiempo ✦']];
+const WARE=[['🏺','Arcilla Yixing'],['🍶','Porcelana'],['🥃','Cristal'],['⚫','Hierro fundido'],['🥈','Plata'],['💚','Jade'],['🌈','Cristal de aurora ✦'],['☄️','Aleación de meteorito ✦'],['🕳️','Cerámica de antimateria ✦'],['♾️','Porcelana temporal ✦']];
+const G=[];TEA.forEach((t,i)=>G.push({k:0,i,e:t[0],n:t[1],b:15*9**i,v:.5*7**i}));WARE.forEach((t,i)=>G.push({k:1,i,e:t[0],n:t[1],b:150*9.5**i,v:2*7.2**i}));
+const UP=[['bam','Cestas de bambú','Cosecha manual ×2',100,'c',2],['sol','Secadero solar','Té ×2',5e3,'t',2],['tor','Torno de alfarero','Teaware ×2',2e4,'w',2],['sed','Ruta de la seda','Todo ×2',1e6,'a',2],['syn','Sets de ceremonia','Sinergia té↔teaware ×2,5',3e6,'s',2.5],['car','Horno de carbón','Té ×3',5e7,'t',3],['kao','Hornos de kaolín','Teaware ×3',2e8,'w',3],['mar','Marca registrada','Todo ×3',1e9,'a',3],['man','Manos de maestro','Cosecha manual ×5',1e10,'c',5],['log','Logística global','Todo ×5',1e12,'a',5],['cua','Cultivo cuántico','Té ×10',1e14,'t',10],['for','Forja estelar','Teaware ×10',1e15,'w',10],['mon','Monopolio mundial','Todo ×10',1e17,'a',10]];
+const RK=[[0,'Recolector novato'],[1e3,'Cultivador de aldea'],[5e4,'Dueño de plantación'],[1e6,'Comerciante regional'],[5e7,'Exportador nacional'],[1e9,'Casa de té imperial'],[1e11,'Magnate del té'],[1e13,'Mayor proveedor de té del mundo 🌍'],[1e16,'Proveedor intercontinental'],[1e19,'Proveedor planetario'],[1e23,'Proveedor galáctico'],[1e28,'Señor del té y del tiempo'],[1e35,'Entidad cósmica del té']];
+const A=[['c1','Primera hoja','Recolecta una hoja a mano',()=>s.cl>=1],['c2','Manos ágiles','Haz 100 clics',()=>s.cl>=100],['c3','Manos de seda','Haz 1.000 clics',()=>s.cl>=1e3],
+['r1','Cuadrilla','Ten 10 recolectores',()=>s.n[0]>=10],['r2','Aldea entera','Ten 50 recolectores',()=>s.n[0]>=50],
+['t1','Catador','Compra 4 tés distintos',()=>s.n.slice(1,10).filter(x=>x>0).length>=4],['t2','Sommelier','Compra los 9 tés',()=>s.n.slice(1,10).every(x=>x>0)],
+['w1','Alfarero','Compra 5 materiales de teaware',()=>s.n.slice(10).filter(x=>x>0).length>=5],['w2','Maestro de materiales','Compra los 10 materiales',()=>s.n.slice(10).every(x=>x>0)],
+['i1','Té de otro mundo','Compra un té inventado ✦',()=>s.n.slice(7,10).some(x=>x>0)],['i2','Materia imposible','Compra un teaware inventado ✦',()=>s.n.slice(16).some(x=>x>0)],
+['h1','Producción doble','Llega a 25 unidades de un edificio',()=>s.n.some(x=>x>=25)],['h2','Centenario','Llega a 100 unidades de un edificio',()=>s.n.some(x=>x>=100)],['h3','Imperio equilibrado','Todos los edificios a 25 unidades',()=>s.n.every(x=>x>=25)],
+['g1','Mil por segundo','Ingresos de 1 K/s',()=>cache.cps>=1e3],['g2','Un millón por segundo','Ingresos de 1 M/s',()=>cache.cps>=1e6],['g3','Mil millones por segundo','Ingresos de 1 B/s',()=>cache.cps>=1e9],['g4','Un billón por segundo','Ingresos de 1 T/s',()=>cache.cps>=1e12],
+['a1','Primer millón','Acumula 1 M de monedas',()=>s.all>=1e6],['a2','Milmillonario','Acumula 1 B de monedas',()=>s.all>=1e9],['a3','Proveedor del mundo','Acumula 10 T de monedas',()=>s.all>=1e13],['a4','Más allá de la Tierra','Acumula 10 Qi de monedas',()=>s.all>=1e19],
+['u1','Inversor','Ten 5 mejoras a la vez',()=>Object.keys(s.up).length>=5],['u2','Lo tengo todo','Ten las 13 mejoras a la vez',()=>Object.keys(s.up).length>=UP.length],
+['d1','Primera dinastía','Funda una dinastía',()=>s.lg>=1],['d2','Estirpe milenaria','Acumula 10 puntos de legado',()=>s.lg>=10]];
+let lastA=-1;
+const rkOf=()=>RK.reduce((a,x,i)=>s.all>=x[0]?i:a,0),aM=()=>1+.02*Object.keys(s.ach).length+.05*rkOf();
+function drawA(){const n=Object.keys(s.ach).length;$('#at').textContent=n+'/'+A.length+' · +'+n*2+' % ingresos';$('#alist').innerHTML=A.map(a=>`<div class="ac${s.ach[a[0]]?' on':''}"><i>${s.ach[a[0]]?'🏆':'🔒'}</i><div><b>${a[1]}</b><small>${a[2]}</small></div></div>`).join('')}
+const fresh=()=>({fl:{},ach:{},cl:0,c:0,life:0,all:0,lg:0,n:G.map(()=>0),up:{},buy:1,t:Date.now()});
+let s=fresh(),rk=0,cache={};
+function load(raw){try{const o=JSON.parse(raw);if(o&&typeof o.c==='number'){s=Object.assign(fresh(),o);s.fl=s.fl||{};s.n=G.map((_,i)=>s.n[i]||0);return true}}catch(e){}return false}
+load(localStorage.getItem(KEY));
+const mult=t=>UP.reduce((m,u)=>u[4]==t&&s.up[u[0]]?m*u[5]:m,1);
+const mile=n=>n<25?1:2**(Math.floor(Math.log2(n/25))+1);
+const nxt=n=>n<25?25:25*2**(Math.floor(Math.log2(n/25))+1);
+const lgM=()=>1+.2*s.lg;
+function calc(){const syn=.01*mult('s'),tm=mult('t'),wm=mult('w'),am=mult('a')*lgM()*aM();let tot=0;
+ G.forEach((g,i)=>{const n=s.n[i];g.u=g.v*mile(n)*(g.k?wm:tm*(1+syn*s.n[10+g.i]))*am;g.tot=n*g.u;tot+=g.tot});
+ cache.cps=tot;cache.click=(1+tot*.05)*mult('c')*lgM()*aM();cache.syn=syn}
+const cost=(g,k)=>g.b*1.15**s.n[G.indexOf(g)]*((1.15**k-1)/.15);
+function amt(g){const b=s.buy;if(b)return b;const first=g.b*1.15**s.n[G.indexOf(g)];return s.c<first?1:Math.max(1,Math.floor(Math.log(s.c*.15/first+1)/Math.log(1.15)))}
+function earn(x){s.c+=x;s.life+=x;s.all+=x}
+function toast(t){const e=$('#ts');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)}
+// DOM
+function build(id,k){const box=$(id);G.forEach((g,idx)=>{if(g.k!=k)return;const r=document.createElement('div');r.className='row';r.innerHTML='<span class="e"></span><div class="m"><b></b><small></small></div><button class="bt"></button>';r.querySelector('button').onclick=()=>buy(idx);g.r=r;box.appendChild(r)})}
+build('#tl',0);build('#wl',1);
+const ups=$('#ups');UP.forEach((u,i)=>{const b=document.createElement('button');b.className='up';b.innerHTML=`<b>${u[1]}</b><span>${u[2]}</span><i>${f(u[3])}</i>`;b.onclick=()=>{if(!s.up[u[0]]&&s.c>=u[3]){s.c-=u[3];s.up[u[0]]=1;calc();draw()}};u.b=b;ups.appendChild(b)});
+function buy(i){const g=G[i],k=amt(g),c=cost(g,k);if(s.c<c)return;s.c-=c;s.n[i]+=k;calc();draw()}
+let lastN=null;
+function drawN(){const near=c=>c<=s.c*3||(cache.cps>0&&(c-s.c)/cache.cps<=60),L=[];
+ G.forEach((g,i)=>{if(!(s.n[i]>0||s.life>=g.b*.4)||(g.k&&!s.fl.w))return;const k=amt(g),c=cost(g,k);if(s.c>=c||near(c))L.push({id:'g'+i,g,i,k,c,ok:s.c>=c,t:1,v:c/(k*g.u)})});
+ UP.forEach((u,i)=>{if(s.up[u[0]]||!s.fl.u||s.life<u[3]*.5)return;if(s.c>=u[3]||near(u[3]))L.push({id:'u'+i,u,c:u[3],ok:s.c>=u[3],t:0,v:u[3]})});
+ L.sort((a,b)=>(b.ok-a.ok)||(a.ok?(a.t-b.t)||(a.v-b.v):a.c-b.c));const top=L.slice(0,6),box=$('#nxl'),sig=top.map(x=>x.id+(x.k||'')).join();
+ if(sig!==lastN){lastN=sig;box.innerHTML=top.length?top.map(x=>`<div class="row"><span class="e">${x.g?x.g.e:'⚙️'}</span><div class="m"></div><button class="bt" data-id="${x.id}"></button></div>`).join(''):'<p class="empty">Sigue recolectando: aún no hay nada cerca.</p>'}
+ top.forEach((x,j)=>{const r=box.children[j],m=r.children[1],b=r.children[2];
+  m.innerHTML=x.g?'<b>'+x.g.n+(s.n[x.i]?'<em>×'+s.n[x.i]+'</em>':'')+'</b><small>+'+f(x.k*x.g.u)+'/s'+(x.g.k?' · potencia a '+TEA[x.g.i][1]:'')+'</small>':'<b>'+x.u[1]+'</b><small>'+x.u[2]+'</small>';
+  b.innerHTML=(x.ok?'Comprar'+(x.g?' ×'+x.k:''):'Faltan '+f(x.c-s.c))+'<small>Coste '+f(x.c)+'</small>';b.classList.toggle('no',!x.ok)})}
+function goal(){const gain=Math.floor(Math.sqrt(s.life/1e10));
+ if(gain>=1)return 'Ya puedes fundar una dinastía (en Mejoras): reinicias, pero ganas un bonus permanente.';
+ if(!s.n[0])return s.c>=15?'Contrata tu primer recolector (pestaña Tés): produce monedas solo, cada segundo.':'Pulsa «Recolectar hojas»: cada clic vende hojas y suma monedas. Con 15 podrás contratar un recolector.';
+ if(s.n[0]<5)return 'Cada recolector produce monedas por segundo. Compra más: cada uno cuesta un 15 % más que el anterior.';
+ if(!s.n[1])return 'Ahorra para el Té blanco: cuesta más, pero produce mucho más que un recolector.';
+ if(!s.n[10])return 'Compra Teaware: produce monedas y potencia al té de su mismo nivel (la Arcilla potencia al Recolector, la Porcelana al Té blanco…).';
+ if(!Object.keys(s.up).length)return 'Mejoras: compras únicas que multiplican tu producción. Compra la primera que puedas.';
+ if(!s.n.some(n=>n>=25))return 'Al tener 25 unidades de un mismo edificio, su producción se duplica (y otra vez a 50, 100…).';
+ const nx=RK[Math.max(rk,0)+1];return nx?'Siguiente rango: '+nx[1]+' (+5 % de ingresos), al acumular '+f(nx[0])+' monedas. Sigue ampliando tés y teaware.':'Sigue creciendo, no hay límite.'}
+function draw(){
+ let nw=0;A.forEach(a=>{if(!s.ach[a[0]]&&a[3]()){s.ach[a[0]]=1;nw++;toast('🏆 Logro: '+a[1]+' · +2 % ingresos')}});if(nw)calc();
+ const na=Object.keys(s.ach).length;if(na!==lastA){lastA=na;drawA()}
+ if(!s.fl.w&&s.n[1]>0){s.fl.w=1;toast('Desbloqueado: Teaware. Produce monedas y potencia al té de su mismo nivel.')}
+ if(!s.fl.u&&UP.some(u=>s.life>=u[3]*.5)){s.fl.u=1;toast('Desbloqueado: Mejoras. Compras únicas que multiplican tu producción.')}
+ $('#w').hidden=!s.fl.w;$('#u').hidden=!s.fl.u;nvb.w.hidden=!s.fl.w;nvb.u.hidden=!s.fl.u;
+ $('#by').hidden=s.n.reduce((a,b)=>a+b,0)<10;$('#lg').parentElement.hidden=!(s.lg||s.all>=1e9);document.querySelector('.pg').hidden=!(s.lg||s.all>=1e9);
+ $('#gl').textContent=goal();
+ $('#co').textContent=f(s.c);$('#ps').textContent=f(cache.cps)+'/s';$('#cv').textContent=f(cache.click);$('#cs').textContent='Cada clic = +'+f(cache.click)+' monedas';
+ $('#lg').textContent=f(s.lg);$('#lm').textContent=s.lg?'(×'+f(lgM())+')':'';$('#al').textContent=f(s.all);
+ let r=0;RK.forEach((x,i)=>{if(s.all>=x[0])r=i});if(r>rk&&rk>=0){toast('Nuevo rango: '+RK[r][1]+' · +5 % ingresos');calc()}rk=r;
+ $('#rn').textContent=RK[r][1]+(r?' · +'+r*5+' %':'');const nx=RK[r+1];$('#pf').style.width=nx?Math.min(100,(s.all-RK[r][0])/(nx[0]-RK[r][0])*100)+'%':'100%';$('#rx').textContent=nx?'→ '+f(nx[0]):'∞';
+ [...$('#by').children].forEach(b=>b.classList.toggle('on',+b.dataset.b===s.buy));
+ let tt=0,wt=0,teaser={0:0,1:0};
+ G.forEach((g,i)=>{const n=s.n[i],vis=n>0||s.life>=g.b*.4,r=g.r;if(g.k)wt+=g.tot;else tt+=g.tot;
+  const tease=!vis&&!teaser[g.k]&&(i==0||G[i-1].k!=g.k||s.n[i-1]>0||s.life>=G[i-1].b*.4);if(tease)teaser[g.k]=1;
+  r.hidden=!(vis||tease);r.classList.toggle('lk',!vis);if(!vis&&!tease)return;
+  const q=r.children;q[0].textContent=vis?g.e:'❔';const b=q[1].children[0];b.textContent=vis?g.n:'???';if(vis&&n)b.innerHTML=g.n+'<em>×'+n+'</em>';
+  q[1].children[1].textContent=vis?(n?f(g.tot)+'/s en total ('+f(g.u)+' c/u'+(mile(n)>1?' ×'+mile(n):'')+') · se duplica a las '+nxt(n):'Produce '+f(g.u)+'/s por unidad')+(g.k?' · potencia a '+TEA[g.i][1]:''):'Se desbloquea al acumular '+f(g.b*.4)+' en esta partida';
+  const bt=q[2],k=amt(g),c=cost(g,k);bt.innerHTML=(s.c>=c?'Comprar ×'+k:'Faltan '+f(c-s.c))+'<small>Coste '+f(c)+'</small>';bt.classList.toggle('no',s.c<c||!vis);bt.disabled=!vis});
+ $('#tt').textContent=f(tt)+'/s';$('#wt').textContent=f(wt)+'/s · sinergia +'+f(cache.syn*100)+'% por unidad';
+ let shown=0;UP.forEach(u=>{const v=!s.up[u[0]]&&s.life>=u[3]*.5;u.b.hidden=!v;if(v){shown++;u.b.classList.toggle('no',s.c<u[3]);u.b.querySelector('i').textContent=s.c>=u[3]?'Comprar · '+f(u[3]):'Faltan '+f(u[3]-s.c)}});
+ $('#ue').textContent=shown?'':'Sin mejoras disponibles por ahora.';
+ const gain=Math.floor(Math.sqrt(s.life/1e10));$('#pn').textContent='+'+f(gain)+' legado';
+ $('#pd').textContent='Reinicia tu imperio y gana +20% de ingresos permanentes por punto de legado. Se necesitan 10 mil millones en esta partida.';$('#pb').disabled=gain<1;drawN()}
+function harvest(e){s.cl++;earn(cache.click);const el=document.createElement('span');el.className='fl';el.textContent='+'+f(cache.click);const r=$('#clk').getBoundingClientRect();
+ el.style.left=(e&&e.clientX?e.clientX-10:r.left+r.width/2)+'px';el.style.top=(e&&e.clientY?e.clientY-14:r.top+10)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),800);draw()}
+$('#clk').onclick=harvest;
+$('#nxl').onclick=e=>{const b=e.target.closest('.bt');if(!b)return;const id=b.dataset.id,i=+id.slice(1);if(id[0]=='g')buy(i);else{const u=UP[i];if(!s.up[u[0]]&&s.c>=u[3]){s.c-=u[3];s.up[u[0]]=1;calc();draw()}}};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&document.activeElement===document.body){e.preventDefault();harvest()}});
+$('#by').onclick=e=>{const b=e.target.closest('button');if(b){s.buy=+b.dataset.b;draw()}};
+$('#nv').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.p').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t));scrollTo(0,0)};
+$('#pb').onclick=()=>{const g=Math.floor(Math.sqrt(s.life/1e10));if(g<1||!confirm('¿Fundar dinastía? Ganarás '+g+' punto(s) de legado y reiniciarás monedas, edificios y mejoras.'))return;
+ s.lg+=g;s.c=0;s.life=0;s.n=G.map(()=>0);s.up={};calc();draw();save();toast('Nueva dinastía: +'+g+' legado')};
+function save(){s.t=Date.now();localStorage.setItem(KEY,JSON.stringify(s))}
+$('#sv').onclick=()=>{save();toast('Partida guardada')};
+$('#ex').onclick=()=>{save();const t=btoa(JSON.stringify(s));(navigator.clipboard?navigator.clipboard.writeText(t).then(()=>toast('Copiada al portapapeles'),()=>prompt('Copia tu partida:',t)):Promise.resolve(prompt('Copia tu partida:',t)))};
+$('#im').onclick=()=>{const t=prompt('Pega tu partida exportada:');if(!t)return;let ok=false;try{ok=load(atob(t.trim()))}catch(e){}if(ok){calc();draw();save();toast('Partida importada')}else toast('Código no válido')};
+$('#rs').onclick=()=>{if(confirm('¿Borrar toda la partida, incluido el legado? No se puede deshacer.')){localStorage.removeItem(KEY);s=fresh();rk=0;calc();draw()}};
+// bucle
+const nvb={w:$('nav [data-t=w]'),u:$('nav [data-t=u]')};
+calc();
+{const off=Math.min((Date.now()-s.t)/1e3,43200);if(off>60&&cache.cps>0){const g=cache.cps*off;earn(g);toast('Mientras no estabas: +'+f(g))}}
+s.t=Date.now();rk=-1;draw();rk=RK.reduce((a,x,i)=>s.all>=x[0]?i:a,0);
+let last=performance.now();
+setInterval(()=>{const n=performance.now(),dt=Math.min((n-last)/1e3,5);last=n;earn(cache.cps*dt);draw()},100);
+setInterval(save,15000);addEventListener('beforeunload',save);
+</script>
+</body>
+</html>
