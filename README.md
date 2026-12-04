@@ -18,7 +18,11 @@ La línea de objetivo bajo la cabecera te indica el siguiente paso. En móvil, l
 
 - **12 niveles de té**: recolector, blanco, verde, matcha, amarillo, oolong, negro y pu-erh, más cuatro inventados (lunar, de nebulosa, del tiempo y primordial).
 - **12 materiales de teaware**: bambú, arcilla Yixing, porcelana, cristal, hierro fundido, plata y jade, más cinco inventados (cristal de aurora, aleación de meteorito, cerámica de antimateria, porcelana temporal y cerámica de materia oscura).
-- **16 mejoras**, **30 logros** (+2 % de ingresos cada uno) y **13 rangos** (+5 % cada uno), hasta "Entidad cósmica del té".
+- **16 mejoras**, **36 logros** (+2 % de ingresos cada uno) y **13 rangos** (+5 % cada uno), hasta "Entidad cósmica del té".
+- **Ceremonias y mezclas**: 13 sets que combinan un té con su teaware pareja (matcha + cristal, pu-erh + arcilla…). Cada uno tiene 3 niveles (10, 40 y 100 unidades de cada) y un bonus propio: cosecha, producción, ingresos globales, costes, hojas doradas, frenesí u offline.
+- **Estadísticas**: tiempo jugado, hojas doradas, mejor racha, ingresos máximos y un gráfico de ingresos por segundo.
+- **Pedidos de clientes**: encargos con tiempo límite ("entrega X de té blanco en 3 minutos") que se cumplen produciendo esa cantidad; dan monedas o un frenesí. Con más pedidos entregados llegan más clientes a la vez.
+- **Compra por hitos**: el selector tiene la opción "Hito", que compra justo hasta la siguiente duplicación (25, 50, 100… unidades).
 - **Herencia**: gasta tus puntos de legado en mejoras permanentes (capital inicial, descuento de costes, sinergia, progreso offline y compra automática).
 - **Hojas doradas**: aparecen cada pocos minutos; púlsalas para un frenesí ×7 o un pico de monedas.
 - Hitos de ×2 al llegar a 25, 50, 100… unidades de cada edificio.
