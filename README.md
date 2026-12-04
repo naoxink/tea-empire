@@ -23,12 +23,6 @@ La línea de objetivo bajo la cabecera te indica el siguiente paso. En móvil, l
 - Progreso offline (hasta 12 h), autoguardado y exportar/importar partida.
 - Interfaz responsive con tema claro/oscuro automático y soporte de safe areas de iOS.
 
-## Publicar en GitHub Pages
-
-1. Sube `index.html` a la raíz del repo.
-2. En **Settings → Pages**, elige la rama (`main`) y la carpeta `/ (root)`.
-3. Espera un minuto y abre `https://<usuario>.github.io/<repo>/`.
-
 ## Guardado
 
 La partida se guarda en `localStorage` con la clave `imperioTe1`, de forma automática cada 15 segundos y al cerrar la pestaña. Desde la pestaña Cosecha puedes guardar, exportar, importar o borrar la partida.
