@@ -4,6 +4,8 @@ Juego incremental infinito sobre el té. Empiezas recolectando hojas a mano y ac
 
 Un único archivo (`index.html`) con HTML, CSS y JS, sin dependencias ni build.
 
+> Generado con ayuda de IA: Claude + Copilot
+
 ## Cómo se juega
 
 1. **Recolecta hojas** con clic o con la barra espaciadora: cada clic suma monedas.
@@ -21,8 +23,10 @@ La línea de objetivo bajo la cabecera te indica el siguiente paso. En móvil, l
 - **16 mejoras**, **36 logros** (+2 % de ingresos cada uno) y **13 rangos** (+5 % cada uno), hasta "Entidad cósmica del té".
 - **Ceremonias y mezclas**: 13 sets que combinan un té con su teaware pareja (matcha + cristal, pu-erh + arcilla…). Cada uno tiene 3 niveles (10, 40 y 100 unidades de cada) y un bonus propio: cosecha, producción, ingresos globales, costes, hojas doradas, frenesí u offline.
 - **Estadísticas**: tiempo jugado, hojas doradas, mejor racha, ingresos máximos y un gráfico de ingresos por segundo.
-- **Pedidos de clientes**: encargos con tiempo límite ("entrega X de té blanco en 3 minutos") que se cumplen produciendo esa cantidad; dan monedas o un frenesí. Con más pedidos entregados llegan más clientes a la vez.
+- **Pedidos de clientes**: encargos con tiempo límite ("entrega X de té blanco en 3 minutos") que se cumplen produciendo esa cantidad; dan monedas o un frenesí. En el capítulo 2, los tres primeros pedidos tienen más tiempo y llegan más rápido para enseñar la mecánica.
 - **Compra por hitos**: el selector tiene la opción "Hito", que compra justo hasta la siguiente duplicación (25, 50, 100… unidades).
+- **Ruta de tres capítulos**: cada dinastía avanza por Fundamentos, Casa de té y Gran obra. La ruta muestra el progreso, la recompensa activa y la siguiente meta.
+- **Guía contextual y usabilidad**: una tarjeta muestra el siguiente paso, navega a la mecánica correspondiente y avanza al completar la acción. Los desbloqueos se presentan de uno en uno, las pestañas reciben indicadores en móvil y el guardado confirma su estado.
 - **Herencia**: gasta tus puntos de legado en mejoras permanentes (capital inicial, descuento de costes, sinergia, progreso offline y compra automática).
 - **Hojas doradas**: aparecen cada pocos minutos; púlsalas para un frenesí ×7 o un pico de monedas.
 - Hitos de ×2 al llegar a 25, 50, 100… unidades de cada edificio.
@@ -31,7 +35,7 @@ La línea de objetivo bajo la cabecera te indica el siguiente paso. En móvil, l
 
 ## Guardado
 
-La partida se guarda en `localStorage` con la clave `imperioTe2`, de forma automática cada 15 segundos y al cerrar la pestaña. Desde la pestaña Cosecha puedes guardar, exportar, importar o borrar la partida.
+La partida se guarda en `localStorage` con la clave `imperioTe3`, de forma automática cada 15 segundos y al cerrar la pestaña. Desde la pestaña Cosecha puedes guardar, exportar, importar o borrar la partida.
 
 ## Ajustar el equilibrio
 
