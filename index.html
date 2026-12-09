@@ -90,6 +90,8 @@ html, body, button, a { touch-action: manipulation; }
 #e summary{cursor:pointer;font-weight:600;margin-top:10px}#bl{margin-top:6px}.bk{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13px;margin-bottom:6px;font-variant-numeric:tabular-nums}.bk span{color:var(--mu)}.bk b{text-align:right}.bk i{grid-column:1/-1;height:3px;border-radius:2px;background:var(--jd);display:block}.bk.tot span{color:var(--ink);font-weight:600}
 #wb{position:fixed;inset:0;z-index:20;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px}.wbc{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:14px;width:min(340px,100%)}.wbc h2{font:600 17px var(--sf);margin-bottom:8px}.wr{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--bd)}.wr b{font-variant-numeric:tabular-nums}.wbc button{margin-top:10px;width:100%;border:1px solid var(--jd);background:var(--jd);color:#fff;border-radius:8px;padding:8px;font-weight:600}
 @media(prefers-color-scheme:dark){.wbc button{color:#0e1614}}
+#mxw{margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)}.mxs{display:grid;grid-template-columns:1fr 1fr;gap:6px}#mxw select{font:inherit;color:var(--ink);background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:6px;min-width:0;width:100%}#mxo{margin:8px 0}#mxo p{margin:0 0 4px}#mxb{border:1px solid var(--jd);background:var(--jd);color:#fff;border-radius:8px;padding:8px 12px;font-weight:600}#mxb:disabled{opacity:.5;background:none;color:var(--mu);border-color:var(--bd);cursor:default}#mxw summary{cursor:pointer;font-weight:600;margin-top:10px}.ef{font-size:12px;padding:1px 0}.ef.up{color:var(--jd)}.ef.dn{color:var(--am)}
+@media(prefers-color-scheme:dark){#mxb{color:#0e1614}}
 </style>
 </head>
 <body>
@@ -111,7 +113,7 @@ html, body, button, a { touch-action: manipulation; }
  <section class="p" id="w" hidden><h2>Teaware <small id="wt"></small></h2><div id="wl"></div></section>
  <section class="p" id="u" hidden><h2>Mejoras</h2><div id="ups"></div><p class="empty" id="ue"></p>
   <div class="pg"><h2>Dinastía <small id="pn"></small></h2><p class="hint" id="pd"></p><button id="pb" disabled>Fundar dinastía</button><div id="chw" hidden><h2>Desafíos <small id="chn"></small></h2><p class="hint">Elige uno antes de fundar dinastía: esa partida tendrá la restricción. Al acumular la meta lo completas y ganas un bonus permanente.</p><div id="chl"></div></div><div id="asw" hidden><h2>Ascensión <small id="asn"></small></h2><p class="hint" id="asd"></p><button id="asb" disabled>Ascender</button></div><div id="hr" hidden><h2>Herencia <small id="hn"></small></h2><div id="hl"></div></div></div></section>
- <section class="p" id="c" hidden><h2>Ceremonias y mezclas <small id="cn"></small></h2><p class="hint" style="margin:0 0 8px">Reúne 10, 40 y 100 unidades de un té y de su teaware pareja para subir el nivel de cada ceremonia y ganar su bonus.</p><div id="clist"></div></section>
+ <section class="p" id="c" hidden><h2>Ceremonias y mezclas <small id="cn"></small></h2><p class="hint" style="margin:0 0 8px">Reúne 10, 40 y 100 unidades de un té y de su teaware pareja para subir el nivel de cada ceremonia y ganar su bonus.</p><div id="clist"></div><div id="mxw"><h2>Taller de mezclas <small id="mxn"></small></h2><p class="hint" style="margin:0 0 8px">Elige un té y un teaware que tengas: cada pareja da una mezcla única durante 10 min, con ventajas y a veces desventajas. Prueba todas las combinaciones.</p><div class="mxs"><select id="mxt" aria-label="Té"></select><select id="mxv" aria-label="Teaware"></select></div><div id="mxo"></div><button id="mxb">Preparar mezcla (10 min)</button><details id="mxd"><summary>Cuaderno de mezclas</summary><div id="mxl"></div></details></div></section>
  <section class="p" id="e"><h2>Estadísticas</h2><div class="sg" id="sg"></div><svg id="ch" viewBox="0 0 300 80" preserveAspectRatio="none"></svg><p class="hint" id="chm"></p><details id="bd"><summary>Origen de tus ingresos</summary><div id="bl"></div></details></section>
  <section class="p" id="a"><h2>Logros <small id="at"></small></h2><div id="alist"></div></section>
 </main>
@@ -137,11 +139,11 @@ const A=[['c1','Primera hoja','Recolecta una hoja a mano',()=>s.cl>=1],['c2','Ma
 ['g1','Mil por segundo','Ingresos de 1 K/s',()=>cache.cps>=1e3],['g2','Un millón por segundo','Ingresos de 1 M/s',()=>cache.cps>=1e6],['g3','Mil millones por segundo','Ingresos de 1 B/s',()=>cache.cps>=1e9],['g4','Un billón por segundo','Ingresos de 1 T/s',()=>cache.cps>=1e12],
 ['a1','Primer millón','Acumula 1 M de monedas',()=>s.all>=1e6],['a2','Milmillonario','Acumula 1 B de monedas',()=>s.all>=1e9],['a3','Proveedor del mundo','Acumula 10 T de monedas',()=>s.all>=1e13],['a4','Más allá de la Tierra','Acumula 10 Qi de monedas',()=>s.all>=1e19],
 ['u1','Inversor','Ten 5 mejoras a la vez',()=>Object.keys(s.up).length>=5],['u2','Lo tengo todo','Ten las '+UP.length+' mejoras a la vez',()=>Object.keys(s.up).length>=UP.length],
-['d1','Primera dinastía','Funda una dinastía',()=>s.lg>=1],['d2','Estirpe milenaria','Acumula 10 puntos de legado',()=>s.lg>=10],['d3','Linaje','Funda 5 dinastías',()=>s.dy>=5],['h4','Herencia','Compra tu primera mejora de herencia',()=>Object.values(s.h).some(x=>x>0)],['o1','Hoja dorada','Recoge una hoja dorada',()=>s.gc>=1],['o2','Cazador de oro','Recoge 25 hojas doradas',()=>s.gc>=25],['m1','Primera ceremonia','Activa una ceremonia',()=>SETS.some(x=>sLv(x)>0)],['m2','Maestro de ceremonias','Lleva una ceremonia al nivel 3',()=>SETS.some(x=>sLv(x)>=3)],['m3','Gran sacerdote del té','Activa las 13 ceremonias',()=>SETS.every(x=>sLv(x)>0)],['p1','Primer pedido','Entrega un pedido de un cliente',()=>s.od>=1],['p2','Proveedor de confianza','Entrega 10 pedidos',()=>s.od>=10],['p3','Casa de té de referencia','Entrega 50 pedidos',()=>s.od>=50],['z1','La Gran Obra','Completa la Gran Obra del Té',()=>s.up.fin],['k1','Desafiante','Completa un desafío de dinastía',()=>Object.keys(s.chd).length>=1],['k2','Sin límites','Completa los 4 desafíos',()=>Object.keys(s.chd).length>=CH.length],['x1','Ascensión','Asciende por primera vez',()=>s.as>=1]];
+['d1','Primera dinastía','Funda una dinastía',()=>s.lg>=1],['d2','Estirpe milenaria','Acumula 10 puntos de legado',()=>s.lg>=10],['d3','Linaje','Funda 5 dinastías',()=>s.dy>=5],['h4','Herencia','Compra tu primera mejora de herencia',()=>Object.values(s.h).some(x=>x>0)],['o1','Hoja dorada','Recoge una hoja dorada',()=>s.gc>=1],['o2','Cazador de oro','Recoge 25 hojas doradas',()=>s.gc>=25],['m1','Primera ceremonia','Activa una ceremonia',()=>SETS.some(x=>sLv(x)>0)],['m2','Maestro de ceremonias','Lleva una ceremonia al nivel 3',()=>SETS.some(x=>sLv(x)>=3)],['m3','Gran sacerdote del té','Activa las 13 ceremonias',()=>SETS.every(x=>sLv(x)>0)],['p1','Primer pedido','Entrega un pedido de un cliente',()=>s.od>=1],['p2','Proveedor de confianza','Entrega 10 pedidos',()=>s.od>=10],['p3','Casa de té de referencia','Entrega 50 pedidos',()=>s.od>=50],['z1','La Gran Obra','Completa la Gran Obra del Té',()=>s.up.fin],['k1','Desafiante','Completa un desafío de dinastía',()=>Object.keys(s.chd).length>=1],['k2','Sin límites','Completa los 4 desafíos',()=>Object.keys(s.chd).length>=CH.length],['x1','Ascensión','Asciende por primera vez',()=>s.as>=1],['q1','Primera mezcla','Prepara una mezcla única',()=>Object.keys(s.mk).length>=1],['q2','Maestro mezclador','Descubre 50 mezclas',()=>Object.keys(s.mk).length>=50]];
 let lastA=-1;
 const rkOf=()=>RK.reduce((a,x,i)=>s.all>=x[0]?i:a,0),aM=()=>1+.02*Object.keys(s.ach).length+.05*rkOf();
 function drawA(){const n=Object.keys(s.ach).length;$('#at').textContent=n+'/'+A.length+' · +'+n*2+' % ingresos';$('#alist').innerHTML=A.map(a=>`<div class="ac${s.ach[a[0]]?' on':''}"><i>${s.ach[a[0]]?'🏆':'🔒'}</i><div><b>${a[1]}</b><small>${a[2]}</small></div></div>`).join('')}
-const fresh=()=>({ch:'',chn:'',chd:{},as:0,pu:0,bx:0,or:[],od:0,oid:0,pt:0,ls:0,hist:[],pk:0,gs:0,gb:0,h:{},sp:0,au:0,gc:0,dy:0,fl:{},ach:{},cl:0,c:0,life:0,all:0,lg:0,n:G.map(()=>0),up:{},buy:1,t:Date.now()});
+const fresh=()=>({mk:{},mx:null,mcd:0,mp:[0,0],ch:'',chn:'',chd:{},as:0,pu:0,bx:0,or:[],od:0,oid:0,pt:0,ls:0,hist:[],pk:0,gs:0,gb:0,h:{},sp:0,au:0,gc:0,dy:0,fl:{},ach:{},cl:0,c:0,life:0,all:0,lg:0,n:G.map(()=>0),up:{},buy:1,t:Date.now()});
 let s=fresh(),rk=0,cache={};
 function load(raw){try{const o=JSON.parse(raw);if(o&&typeof o.c==='number'){s=Object.assign(fresh(),o);s.fl=s.fl||{};s.n=G.map((_,i)=>s.n[i]||0);return true}}catch(e){}return false}
 load(localStorage.getItem(KEY));
@@ -156,11 +158,11 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>theme())
 const mult=t=>UP.reduce((m,u)=>u[4]==t&&s.up[u[0]]?m*u[5]:m,1);
 const mile=n=>n<25?1:2**(Math.floor(Math.log2(n/25))+1);
 const nxt=n=>n<25?25:25*2**(Math.floor(Math.log2(n/25))+1);
-const lgM=()=>1+.03*s.lg,pgain=()=>Math.floor(Math.pow(s.life/1e12,1/6)*(1+.25*s.as)),chM=()=>1+.1*Object.keys(s.chd).length,asM=()=>1+.5*s.as,fm=()=>(Date.now()<bf?7:1)*(Date.now()<s.bx?3:1);
-function calc(){const syn=(.01+.005*(s.h.sin||0))*mult('s'),tm=mult('t'),wm=mult('w'),am=mult('a')*lgM()*aM()*sx('a')*chM()*asM()*(s.ch=='sl'?.1:1);let tot=0;const pm=G.map(()=>1);SETS.forEach(x=>{if(x[3]=='p'){const m=1+x[4]*sLv(x);pm[x[1]]*=m;pm[NT+x[2]]*=m}});
+const lgM=()=>1+.03*s.lg,pgain=()=>Math.floor(Math.pow(s.life/1e12,1/6)*(1+.25*s.as)),chM=()=>1+.1*Object.keys(s.chd).length,dsM=()=>1+.002*Object.keys(s.mk).length,asM=()=>1+.5*s.as,fm=()=>(Date.now()<bf?7:1)*(Date.now()<s.bx?3:1);
+function calc(){const B=ax(),bm=bmOf(B),syn=(.01+.005*(s.h.sin||0))*mult('s'),tm=mult('t'),wm=mult('w'),am=mult('a')*lgM()*aM()*sx('a')*chM()*asM()*dsM()*bm.al*(s.ch=='sl'?.1:1);let tot=0;const pm=G.map(()=>1);SETS.forEach(x=>{if(x[3]=='p'){const m=1+x[4]*sLv(x);pm[x[1]]*=m;pm[NT+x[2]]*=m}});if(B){pm[B.i]*=bm.pp;pm[NT+B.j]*=bm.pp;pm.forEach((_,k)=>{if(k!=B.i&&k!=NT+B.j)pm[k]*=bm.ot})}
  G.forEach((g,i)=>{const n=s.n[i];g.u=g.v*mile(n)*(g.k?wm:tm*(1+syn*s.n[NT+g.i]))*am*pm[i];g.tot=n*g.u;tot+=g.tot});
- cache.cps=tot;cache.click=(1+tot*.05)*mult('c')*lgM()*aM()*sx('c')*(s.ch=='nc'&&s.n[0]>0?0:1);cache.syn=syn}
-const cm=()=>.96**(s.h.cos||0)*dsc(),cf=g=>g.i>=NT-3?400**Math.max(0,1-.5*s.dy):1;const cost=(g,k)=>cm()*cf(g)*g.b*1.15**s.n[G.indexOf(g)]*((1.15**k-1)/.15);
+ cache.cps=tot;cache.bm=bm;cache.click=(1+tot*.05)*mult('c')*lgM()*aM()*sx('c')*(s.ch=='nc'&&s.n[0]>0?0:1)*bm.ck;cache.syn=syn}
+const cm=()=>.96**(s.h.cos||0)*dsc()*(cache.bm?cache.bm.co:1),cf=g=>g.i>=NT-3?400**Math.max(0,1-.5*s.dy):1;const cost=(g,k)=>cm()*cf(g)*g.b*1.15**s.n[G.indexOf(g)]*((1.15**k-1)/.15);
 function amt(g){const b=s.buy;if(b==-1){const n=s.n[G.indexOf(g)];return nxt(n)-n}if(b)return b;const first=cm()*cf(g)*g.b*1.15**s.n[G.indexOf(g)];return s.c<first?1:Math.max(1,Math.floor(Math.log(s.c*.15/first+1)/Math.log(1.15)))}
 function earn(x){s.c+=x;s.life+=x;s.all+=x}
 const TL=[],TQ=[];let tsh=0;
@@ -171,8 +173,32 @@ $('#hb').onclick=()=>{$('#hist').hidden=!$('#hist').hidden;drawHist()};
 $('#wbo').onclick=()=>{$('#wb').hidden=true};$('#wb').onclick=e=>{if(e.target.id==='wb')$('#wb').hidden=true};addEventListener('keydown',e=>{if(e.code==='Escape')$('#wb').hidden=true});
 function welcome(o){const L=[['Tiempo fuera',fmtT(o.raw)],['Monedas ganadas','+'+f(o.g)]];if(o.pu>.05)L.push(['Años de cava','+'+f(o.pu)]);if(o.ex)L.push(['Pedidos caducados',o.ex]);
  $('#wbl').innerHTML=L.map(x=>'<div class="wr"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+(o.raw>o.cap?'<p class="hint">El progreso offline tiene un límite de '+Math.round(o.cap/3600)+' h.</p>':'');$('#wb').hidden=false;$('#wbo').focus()}
+
+// mezclas únicas
+const ADV=[['pp',k=>1.5+2.5*k],['al',k=>1.1+.4*k],['ck',k=>2+8*k],['go',k=>1/(1.3+1.2*k)],['co',k=>1-(.1+.2*k)]],DIS=[['ot',k=>1-(.1+.35*k)],['co',k=>1+(.1+.3*k)],['ck',k=>1-(.3+.6*k)],['go',k=>1+(.3+.7*k)],['al',k=>1-(.05+.15*k)]],ADJ=[['Sublime','Perfecta','Celestial'],['Fina','Serena','Ceremonial'],['Salvaje','Intensa','Ardiente'],['Amarga','Prohibida','Turbia']],BM={};
+const mb=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function blend(i,j){const key=i+'-'+j;if(BM[key])return BM[key];const r=mb((i*12+j+7)*2654435761);r();const aff=1-Math.abs(i-j)/11,sc=r()*.7+aff*.3,pat=sc>.8?0:sc>.52?1:sc>.25?2:3,
+ ks=[[.7+.3*r(),0],[.4+.4*r(),.1+.3*r()],[.8+.2*r(),.6+.4*r()],[.1+.2*r(),.6+.4*r()]][pat],at=Math.floor(r()*ADV.length),DF=DIS.filter(d=>d[0]!=ADV[at][0]),di=Math.floor(r()*DF.length),aj=Math.floor(r()*3);
+ return BM[key]={i,j,pat,aff,n:ADJ[pat][aj]+' '+TEA[i][1].replace(' ✦','')+' en '+WARE[j][1].replace(' ✦','').toLowerCase(),adv:{t:ADV[at][0],v:ADV[at][1](ks[0])},dis:pat?{t:DF[di][0],v:DF[di][1](ks[1])}:null}}
+const ax=()=>s.mx&&Date.now()<s.mx.end?blend(s.mx.i,s.mx.j):null,bmOf=B=>{const m={pp:1,al:1,ck:1,go:1,co:1,ot:1};if(B)[B.adv,B.dis].forEach(e=>{if(e)m[e.t]*=e.v});return m},mmss=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
+function etx(e){const v=e.v,q=Math.round;return({pp:()=>'Producción de la pareja ×'+f(v),al:()=>v<1?'Ingresos totales −'+q((1-v)*100)+' %':'Ingresos totales ×'+f(v),ck:()=>'Cosecha manual ×'+f(v),go:()=>v<1?'Hojas doradas '+q((1/v-1)*100)+' % más frecuentes':'Hojas doradas '+q((1-1/v)*100)+' % menos frecuentes',co:()=>v<1?'Costes −'+q((1-v)*100)+' %':'Costes +'+q((v-1)*100)+' %',ot:()=>'Resto de edificios −'+q((1-v)*100)+' % de producción'}[e.t])()}
+const efx=B=>'<div class="ef up">▲ '+etx(B.adv)+'</div>'+(B.dis?'<div class="ef dn">▼ '+etx(B.dis)+'</div>':'<div class="ef up">Sin desventajas</div>');
+function mxChk(){if(s.mx&&Date.now()>=s.mx.end){const n=blend(s.mx.i,s.mx.j).n;s.mx=null;calc();toast('La mezcla «'+n+'» se ha agotado')}}
+$('#mxt').onchange=e=>{s.mp[0]=+e.target.value;draw()};$('#mxv').onchange=e=>{s.mp[1]=+e.target.value;draw()};
+$('#mxb').onclick=()=>{const i=s.mp[0],j=s.mp[1],now=Date.now();if(now<s.mcd||ax()||!(s.n[i]>0&&s.n[NT+j]>0))return;const B=blend(i,j),k=i+'-'+j,nw=!s.mk[k];s.mk[k]=1;s.mx={i,j,end:now+6e5};s.mcd=now+6e5+18e4;calc();toast((nw?'Mezcla descubierta: ':'Mezcla: ')+B.n+(nw?' · +0,2 % ingresos':''));draw()};
+let lastMs='',lastMo='',lastMl='';
+function drawM(){if($('#c').hidden)return;const ot=[],ow=[];TEA.forEach((_,i)=>{if(s.n[i]>0)ot.push(i)});WARE.forEach((_,j)=>{if(s.n[NT+j]>0)ow.push(j)});const sig=ot.join()+'|'+ow.join();
+ if(sig!==lastMs){lastMs=sig;const st=$('#mxt'),sv=$('#mxv');st.innerHTML=ot.map(i=>'<option value="'+i+'">'+TEA[i][0]+' '+TEA[i][1]+'</option>').join('');sv.innerHTML=ow.map(j=>'<option value="'+j+'">'+WARE[j][0]+' '+WARE[j][1]+'</option>').join('');
+  if(!ot.includes(s.mp[0])&&ot.length)s.mp[0]=ot[0];if(!ow.includes(s.mp[1])&&ow.length)s.mp[1]=ow[0];st.value=s.mp[0];sv.value=s.mp[1]}
+ const has=ot.length&&ow.length,i=s.mp[0],j=s.mp[1],B=ax(),now=Date.now(),cd=Math.max(0,Math.ceil((s.mcd-now)/1e3));let h='';
+ if(B)h+='<p><b>En curso: '+B.n+'</b> · quedan '+mmss(Math.ceil((s.mx.end-now)/1e3))+'</p>'+efx(B);
+ if(has&&!B){const P=blend(i,j),dk=s.mk[i+'-'+j];h+='<p class="hint">'+(dk?'<b>'+P.n+'</b>':'Mezcla sin descubrir: pruébala para ver sus ventajas y desventajas.')+' · Afinidad de niveles: '+(P.aff>.75?'alta':P.aff>.45?'media':'baja')+'</p>'+(dk?efx(P):'')}
+ if(h!==lastMo){lastMo=h;$('#mxo').innerHTML=h}
+ const b=$('#mxb');b.disabled=!has||!!B||cd>0;b.textContent=B?'Mezcla en curso':cd>0?'Reposo '+mmss(cd):'Preparar mezcla (10 min)';
+ const nk=Object.keys(s.mk).length;$('#mxn').textContent=nk+'/'+TEA.length*WARE.length+' · +'+(nk*.2).toFixed(1).replace('.',',')+' % ingresos';
+ if($('#mxd').open){const l=nk?Object.keys(s.mk).map(k=>{const a=k.split('-').map(Number),P=blend(a[0],a[1]);return'<div class="od"><div class="oh"><span>'+P.n+'</span><span>'+['★','◆','⚠','☠'][P.pat]+'</span></div>'+efx(P)+'</div>'}).join(''):'<p class="empty">Aún no has descubierto ninguna.</p>';if(l!==lastMl){lastMl=l;$('#mxl').innerHTML=l}}}
 let lastB='';
-function drawB(){if(!$('#bd').open)return;const L=[['Mejoras «Todo»',mult('a')],['Legado',lgM()],['Logros y rango',aM()],['Ceremonias',sx('a')],['Desafíos completados',chM()],['Estrellas',asM()],['Desafío: ritmo lento',s.ch=='sl'?.1:1],['Frenesí y reserva',fm()]].filter(x=>Math.abs(x[1]-1)>1e-9).sort((a,b)=>b[1]-a[1]);
+function drawB(){if(!$('#bd').open)return;const L=[['Mejoras «Todo»',mult('a')],['Legado',lgM()],['Logros y rango',aM()],['Ceremonias',sx('a')],['Desafíos completados',chM()],['Estrellas',asM()],['Desafío: ritmo lento',s.ch=='sl'?.1:1],['Frenesí y reserva',fm()],['Mezclas descubiertas',dsM()],['Mezcla activa (ingresos)',cache.bm?cache.bm.al:1]].filter(x=>Math.abs(x[1]-1)>1e-9).sort((a,b)=>b[1]-a[1]);
  const tot=L.reduce((a,x)=>a*x[1],1),mx=Math.max(...L.map(x=>Math.abs(Math.log10(x[1]))),1e-9);
  const h=L.length?L.map(x=>'<div class="bk"><span>'+x[0]+'</span><b>×'+f(x[1])+'</b><i style="width:'+Math.max(2,Math.abs(Math.log10(x[1]))/mx*100).toFixed(0)+'%"></i></div>').join('')+'<div class="bk tot"><span>Multiplicador total</span><b>×'+f(tot)+'</b></div>':'<p class="empty">Aún no tienes multiplicadores.</p>';
  const x2='<p class="hint">Además: mejoras de té ×'+f(mult('t'))+' · de teaware ×'+f(mult('w'))+' · sinergia +'+f(cache.syn*100)+' % por unidad.</p>';
@@ -200,7 +226,7 @@ function gold(){const now=Date.now(),e=$('#gd');
 $('#gd').onclick=()=>{const now=Date.now();s.gc++;s.gs++;if(s.gs>s.gb)s.gb=s.gs;gdEnd=0;$('#gd').hidden=true;gdAt=now+(60+Math.random()*90)*1e3*gi();
  if(Math.random()<.5){const d=30+ssum('f');bf=now+d*1e3;toast('Hoja dorada: producción ×7 durante '+d+' s')}else{const g=Math.max(cache.cps*120,cache.click*30);earn(g);toast('Hoja dorada: +'+f(g)+' monedas')}draw()};
 const TH=[10,40,100],SETS=[['Cesta de recolección',0,0,'c',.5],['Gaiwan de seda',1,2,'p',.25],['Jardín de jade',2,6,'a',.02],['Chawan de cristal',3,3,'g',.1],['Tetera de plata',4,5,'d',.02],['Gongfu cha',5,1,'p',.25],['Tetsubin de hierro',6,4,'a',.03],['Ritual del pu-erh',7,1,'o',4],['Noche de meteoritos',8,8,'f',5],['Aurora de nebulosa',9,7,'a',.04],['Reactor de antimateria',9,9,'p',.35],['Reloj de porcelana',10,10,'a',.05],['Origen del cosmos',11,11,'a',.08]];
-const sLv=x=>TH.filter(h=>h<=Math.min(s.n[x[1]],s.n[NT+x[2]])).length,ssum=k=>SETS.reduce((a,x)=>x[3]==k?a+x[4]*sLv(x):a,0),sx=k=>1+ssum(k),gi=()=>Math.max(.4,1-ssum('g')),dsc=()=>Math.max(.5,1-ssum('d'));
+const sLv=x=>TH.filter(h=>h<=Math.min(s.n[x[1]],s.n[NT+x[2]])).length,ssum=k=>SETS.reduce((a,x)=>x[3]==k?a+x[4]*sLv(x):a,0),sx=k=>1+ssum(k),gi=()=>Math.max(.4,1-ssum('g'))*(cache.bm?cache.bm.go:1),dsc=()=>Math.max(.5,1-ssum('d'));
 function sdesc(x){const v=x[4],q=Math.round(v*100);return({c:'+'+q+' % cosecha manual',p:'+'+q+' % producción de ambos',a:'+'+q+' % ingresos totales',g:'Hojas doradas '+q+' % más frecuentes',d:'−'+q+' % coste de edificios',o:'+'+v+' h de progreso offline',f:'+'+v+' s de frenesí'}[x[3]])+' por nivel'}
 SETS.forEach(x=>{const d=document.createElement('div');d.className='cs';d.innerHTML='<div class="ct"><span></span><span class="pp"></span></div><small></small><small></small><small></small><div class="cb"><i></i></div>';$('#clist').appendChild(d)});
 let lvPrev=null;
@@ -213,7 +239,7 @@ function drawC(){const cur=SETS.map(sLv);let tot=0;
   if(lvPrev&&L>lvPrev[i])toast('Ceremonia: '+x[0]+' · nivel '+L)});
  lvPrev=cur;$('#cn').textContent=tot+'/'+SETS.length*3}
 const fmtT=x=>{const h=Math.floor(x/3600),m=Math.floor(x%3600/60);return h?h+' h '+m+' min':m+' min '+Math.floor(x%60)+' s'};
-const ST=[['Tiempo jugado',()=>fmtT(s.pt)],['Monedas totales',()=>f(s.all)],['En esta dinastía',()=>f(s.life)],['Máximo de ingresos',()=>f(s.pk)+'/s'],['Dinastías fundadas',()=>s.dy],['Era',()=>eraN()],['Estrellas',()=>s.as],['Desafíos',()=>Object.keys(s.chd).length+'/'+CH.length],['Clics',()=>f(s.cl)],['Hojas doradas',()=>s.gc],['Mejor racha de hojas doradas',()=>s.gb],['Edificios',()=>f(s.n.reduce((a,b)=>a+b,0))],['Logros',()=>Object.keys(s.ach).length+'/'+A.length],['Pedidos entregados',()=>s.od],['Ceremonias',()=>SETS.reduce((a,x)=>a+sLv(x),0)+'/'+SETS.length*3]];
+const ST=[['Tiempo jugado',()=>fmtT(s.pt)],['Monedas totales',()=>f(s.all)],['En esta dinastía',()=>f(s.life)],['Máximo de ingresos',()=>f(s.pk)+'/s'],['Dinastías fundadas',()=>s.dy],['Era',()=>eraN()],['Estrellas',()=>s.as],['Desafíos',()=>Object.keys(s.chd).length+'/'+CH.length],['Mezclas descubiertas',()=>Object.keys(s.mk).length+'/'+TEA.length*WARE.length],['Clics',()=>f(s.cl)],['Hojas doradas',()=>s.gc],['Mejor racha de hojas doradas',()=>s.gb],['Edificios',()=>f(s.n.reduce((a,b)=>a+b,0))],['Logros',()=>Object.keys(s.ach).length+'/'+A.length],['Pedidos entregados',()=>s.od],['Ceremonias',()=>SETS.reduce((a,x)=>a+sLv(x),0)+'/'+SETS.length*3]];
 ST.forEach(x=>$('#sg').insertAdjacentHTML('beforeend','<span>'+x[0]+'</span><b></b>'));
 const CH=[['nw','Sin teaware','No puedes comprar teaware',1e12],['nc','Manos quietas','Tras tu primer recolector, los clics no dan monedas',1e11],['nu','Sin mejoras','No puedes comprar mejoras',1e11],['sl','Ritmo lento','Ingresos ÷10',1e10]],pur=()=>(1+s.n[7]/10)/60,asGain=()=>1+Math.floor(Math.log10(Math.max(1,s.life/1e38))/3);
 const PU=[['Infusión añeja','Frenesí ×7 durante 60 s',5,()=>{bf=Date.now()+60e3}],['Cata de maestro','Monedas de 10 min de producción',10,()=>earn(cache.cps*600)],['Reserva imperial','Producción ×3 durante 5 min',30,()=>{s.bx=Date.now()+3e5}]];
@@ -222,7 +248,7 @@ PU.forEach((p,i)=>{const r=document.createElement('div');r.className='row';r.inn
 $('#chl').onclick=e=>{const b=e.target.closest('.bt');if(!b)return;const id=b.dataset.c;if(s.chd[id]||s.ch==id)return;s.chn=s.chn==id?'':id;draw()};
 $('#pul').onclick=e=>{const b=e.target.closest('.bt');if(!b)return;const p=PU[+b.dataset.p];if(s.pu<p[2])return;s.pu-=p[2];p[3]();toast('Cava: '+p[0]);calc();draw()};
 $('#asb').onclick=()=>{if(!s.up.fin)return;const g=asGain();if(!confirm('¿Ascender? Ganarás '+g+' estrella(s). Se reinician monedas, edificios, mejoras, legado y Herencia. Conservas logros, desafíos, estrellas y la cava.'))return;
- s.as+=g;s.lg=0;s.sp=0;s.h={};s.au=0;s.c=0;s.life=0;s.all=0;s.n=G.map(()=>0);s.up={};s.or=[];s.ch='';s.chn='';rk=0;calc();theme();draw();save();toast('Ascensión: +'+g+' ★')};
+ s.as+=g;s.mx=null;s.mcd=0;s.lg=0;s.sp=0;s.h={};s.au=0;s.c=0;s.life=0;s.all=0;s.n=G.map(()=>0);s.up={};s.or=[];s.ch='';s.chn='';rk=0;calc();theme();draw();save();toast('Ascensión: +'+g+' ★')};
 function chk(){if(!s.ch)return;const c=CH.find(x=>x[0]==s.ch);if(c&&s.life>=c[3]){s.chd[c[0]]=1;s.ch='';toast('Desafío completado: '+c[1]+' · +10 % ingresos');calc()}}
 function drawX(){const pv=s.n[7]>0||s.pu>0;$('#pu').hidden=!pv;
  if(pv){$('#pun').textContent=f(s.pu)+' años · +'+f(pur()*60)+'/min';[...$('#pul').children].forEach((r,i)=>{const b=r.children[2];b.innerHTML='Usar<small>Coste '+PU[i][2]+' años</small>';b.classList.toggle('no',s.pu<PU[i][2])})}
@@ -306,7 +332,7 @@ function draw(){
  let shown=0;UP.forEach(u=>{const v=!s.up[u[0]]&&s.life>=u[3]*.5;u.b.hidden=!v;if(v){shown++;u.b.classList.toggle('no',s.c<u[3]);u.b.querySelector('i').textContent=s.c>=u[3]?'Comprar · '+f(u[3]):'Faltan '+f(u[3]-s.c)}});
  $('#ue').textContent=shown?'':'Sin mejoras disponibles por ahora.';
  const gain=pgain();$('#pn').textContent='+'+f(gain)+' legado';
- $('#pd').textContent='Reinicia tu imperio y gana +3 % de ingresos permanentes por punto de legado, más puntos para gastar en Herencia. Necesitas acumular 1 T (un billón) en esta partida. Cada dinastía cambia el aspecto del juego, y cada '+ERLEN+' empieza una nueva era.';$('#pb').disabled=gain<1;drawH();drawN();drawC();drawE();drawO();drawX()}
+ $('#pd').textContent='Reinicia tu imperio y gana +3 % de ingresos permanentes por punto de legado, más puntos para gastar en Herencia. Necesitas acumular 1 T (un billón) en esta partida. Cada dinastía cambia el aspecto del juego, y cada '+ERLEN+' empieza una nueva era.';$('#pb').disabled=gain<1;drawH();drawN();drawC();drawE();drawO();drawX();drawM()}
 function harvest(e){s.cl++;earn(cache.click);const el=document.createElement('span');el.className='fl';el.textContent='+'+f(cache.click);const r=$('#clk').getBoundingClientRect();
  el.style.left=(e&&e.clientX?e.clientX-10:r.left+r.width/2)+'px';el.style.top=(e&&e.clientY?e.clientY-14:r.top+10)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),800);draw()}
 $('#clk').onclick=harvest;
@@ -315,7 +341,7 @@ document.addEventListener('keydown',e=>{if(e.code==='Space'&&document.activeElem
 $('#by').onclick=e=>{const b=e.target.closest('button');if(b){s.buy=+b.dataset.b;draw()}};
 $('#nv').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.p').forEach(p=>p.classList.toggle('on',b.dataset.t.split(' ').includes(p.id)));scrollTo(0,0)};
 $('#pb').onclick=()=>{const g=pgain();if(g<1||!confirm('¿Fundar dinastía? Ganarás '+g+' punto(s) de legado y reiniciarás monedas, edificios y mejoras.'+(s.ch?' Abandonas el desafío en curso.':'')+(s.chn?' Empezarás el desafío elegido.':'')))return;
- s.lg+=g;s.dy++;s.ch=s.chn;s.chn='';s.or=[];s.c=s.h.ini?200*4**(s.h.ini-1):0;s.life=0;s.n=G.map(()=>0);s.up={};calc();theme();draw();save();toast('Nueva dinastía: +'+g+' legado'+(s.dy%ERLEN?'':' · '+eraN()))};
+ s.lg+=g;s.dy++;s.ch=s.chn;s.chn='';s.mx=null;s.mcd=0;s.or=[];s.c=s.h.ini?200*4**(s.h.ini-1):0;s.life=0;s.n=G.map(()=>0);s.up={};calc();theme();draw();save();toast('Nueva dinastía: +'+g+' legado'+(s.dy%ERLEN?'':' · '+eraN()))};
 function save(){s.t=Date.now();localStorage.setItem(KEY,JSON.stringify(s))}
 $('#sv').onclick=()=>{save();toast('Partida guardada')};
 $('#ex').onclick=()=>{save();const t=btoa(JSON.stringify(s));(navigator.clipboard?navigator.clipboard.writeText(t).then(()=>toast('Copiada al portapapeles'),()=>prompt('Copia tu partida:',t)):Promise.resolve(prompt('Copia tu partida:',t)))};
@@ -327,7 +353,7 @@ calc();theme();
 {const raw=(Date.now()-s.t)/1e3,cap=(12+12*(s.h.off||0)+ssum('o'))*3600,off=Math.min(raw,cap);if(off>60&&cache.cps>0){const g=cache.cps*off,p0=s.pu,ex=s.or.filter(o=>o.end<=Date.now()).length;earn(g);if(s.n[7]>0)s.pu=Math.min(120,s.pu+off*pur());welcome({off,raw,cap,g,pu:s.pu-p0,ex})}}
 s.or=s.or.filter(o=>o.end>Date.now());s.t=Date.now();rk=-1;draw();rk=RK.reduce((a,x,i)=>s.all>=x[0]?i:a,0);
 let last=performance.now();
-setInterval(()=>{const n=performance.now(),dt=Math.min((n-last)/1e3,5);last=n;s.pt+=dt;if(s.pt-s.ls>=60){s.ls=s.pt;s.hist.push(cache.cps);if(s.hist.length>120)s.hist.shift()}earn(cache.cps*dt*fm());if(s.n[7]>0)s.pu=Math.min(120,s.pu+dt*pur());orders(dt);if(n-lastAu>1500){lastAu=n;auto()}gold();draw()},100);
+setInterval(()=>{const n=performance.now(),dt=Math.min((n-last)/1e3,5);last=n;s.pt+=dt;if(s.pt-s.ls>=60){s.ls=s.pt;s.hist.push(cache.cps);if(s.hist.length>120)s.hist.shift()}earn(cache.cps*dt*fm());if(s.n[7]>0)s.pu=Math.min(120,s.pu+dt*pur());orders(dt);if(n-lastAu>1500){lastAu=n;auto()}gold();mxChk();draw()},100);
 setInterval(save,15000);addEventListener('beforeunload',save);
 </script>
 </body>
