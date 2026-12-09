@@ -10,7 +10,7 @@ Un único archivo (`index.html`) con HTML, CSS y JS, sin dependencias ni build.
 2. **Contrata recolectores** y compra **tés**: producen monedas solos.
 3. **Teaware** (barro, porcelana, cristal…): produce por sí mismo y potencia al té de su mismo nivel.
 4. **Mejoras**: compras únicas que multiplican tu producción.
-5. **Dinastía**: reinicio con bonus permanente (+10 % de ingresos por punto de legado, y puntos para gastar en Herencia; se necesita 1 T acumulado).
+5. **Dinastía**: reinicio con bonus permanente (+3 % de ingresos por punto de legado, y puntos para gastar en Herencia; se necesita 1 T acumulado).
 
 La línea de objetivo bajo la cabecera te indica el siguiente paso. En móvil, la pestaña Cosecha incluye "Siguiente compra" para no tener que cambiar de pestaña.
 
