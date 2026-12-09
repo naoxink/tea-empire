@@ -86,6 +86,10 @@ nav button.on{color:var(--jd);font-weight:700;box-shadow:inset 0 2px var(--jd)}
 }
 @media(prefers-reduced-motion:reduce){#gd{animation:none}.fl{animation:none;opacity:0}#pf{transition:none}}
 html, body, button, a { touch-action: manipulation; }
+#hist{margin-top:8px;font-size:12px;color:var(--mu)}#hist div{padding:3px 0;border-top:1px solid var(--bd)}#hist b{color:var(--ink);font-weight:600;margin-right:6px;font-variant-numeric:tabular-nums}
+#e summary{cursor:pointer;font-weight:600;margin-top:10px}#bl{margin-top:6px}.bk{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13px;margin-bottom:6px;font-variant-numeric:tabular-nums}.bk span{color:var(--mu)}.bk b{text-align:right}.bk i{grid-column:1/-1;height:3px;border-radius:2px;background:var(--jd);display:block}.bk.tot span{color:var(--ink);font-weight:600}
+#wb{position:fixed;inset:0;z-index:20;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px}.wbc{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:14px;width:min(340px,100%)}.wbc h2{font:600 17px var(--sf);margin-bottom:8px}.wr{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--bd)}.wr b{font-variant-numeric:tabular-nums}.wbc button{margin-top:10px;width:100%;border:1px solid var(--jd);background:var(--jd);color:#fff;border-radius:8px;padding:8px;font-weight:600}
+@media(prefers-color-scheme:dark){.wbc button{color:#0e1614}}
 </style>
 </head>
 <body>
@@ -102,18 +106,19 @@ html, body, button, a { touch-action: manipulation; }
   <div id="pu" hidden><h2>Cava de pu-erh <small id="pun"></small></h2><div id="pul"></div></div>
   <div id="nx"><h2>Siguiente compra <small>lo que puedes pagar o casi</small></h2><div id="nxl"></div></div>
   <p class="hint">También puedes pulsar la barra espaciadora.</p>
-  <div class="ft"><button id="sv">Guardar</button><button id="ex">Exportar</button><button id="im">Importar</button><button id="rs">Borrar partida</button></div></section>
+  <div class="ft"><button id="sv">Guardar</button><button id="ex">Exportar</button><button id="im">Importar</button><button id="rs">Borrar partida</button><button id="hb">Avisos</button></div><div id="hist" hidden></div></section>
  <section class="p" id="t"><h2>Tés <small id="tt"></small></h2><div id="tl"></div></section>
  <section class="p" id="w" hidden><h2>Teaware <small id="wt"></small></h2><div id="wl"></div></section>
  <section class="p" id="u" hidden><h2>Mejoras</h2><div id="ups"></div><p class="empty" id="ue"></p>
   <div class="pg"><h2>Dinastía <small id="pn"></small></h2><p class="hint" id="pd"></p><button id="pb" disabled>Fundar dinastía</button><div id="chw" hidden><h2>Desafíos <small id="chn"></small></h2><p class="hint">Elige uno antes de fundar dinastía: esa partida tendrá la restricción. Al acumular la meta lo completas y ganas un bonus permanente.</p><div id="chl"></div></div><div id="asw" hidden><h2>Ascensión <small id="asn"></small></h2><p class="hint" id="asd"></p><button id="asb" disabled>Ascender</button></div><div id="hr" hidden><h2>Herencia <small id="hn"></small></h2><div id="hl"></div></div></div></section>
  <section class="p" id="c" hidden><h2>Ceremonias y mezclas <small id="cn"></small></h2><p class="hint" style="margin:0 0 8px">Reúne 10, 40 y 100 unidades de un té y de su teaware pareja para subir el nivel de cada ceremonia y ganar su bonus.</p><div id="clist"></div></section>
- <section class="p" id="e"><h2>Estadísticas</h2><div class="sg" id="sg"></div><svg id="ch" viewBox="0 0 300 80" preserveAspectRatio="none"></svg><p class="hint" id="chm"></p></section>
+ <section class="p" id="e"><h2>Estadísticas</h2><div class="sg" id="sg"></div><svg id="ch" viewBox="0 0 300 80" preserveAspectRatio="none"></svg><p class="hint" id="chm"></p><details id="bd"><summary>Origen de tus ingresos</summary><div id="bl"></div></details></section>
  <section class="p" id="a"><h2>Logros <small id="at"></small></h2><div id="alist"></div></section>
 </main>
 <nav id="nv"><button data-t="h" class="on">Cosecha</button><button data-t="t">Tés</button><button data-t="w">Teaware</button><button data-t="c">Mezclas</button><button data-t="u">Mejoras</button><button data-t="e a">Progreso</button></nav>
 <button id="gd" hidden aria-label="Hoja dorada">🍁</button>
-<div id="ts"></div>
+<div id="ts" role="status" aria-live="polite"></div>
+<div id="wb" hidden role="dialog" aria-modal="true" aria-label="Resumen al volver"><div class="wbc"><h2>Bienvenido de nuevo</h2><div id="wbl"></div><button id="wbo">Seguir</button></div></div>
 <script>
 const $=s=>document.querySelector(s),KEY='imperioTe3',SU=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
 function f(x){if(!isFinite(x))return'∞';if(x<1e3){let t=x.toFixed(x<10?2:x<100?1:0);if(t.includes('.'))t=t.replace(/\.?0+$/,'');return t.replace('.',',')}
@@ -158,7 +163,20 @@ function calc(){const syn=(.01+.005*(s.h.sin||0))*mult('s'),tm=mult('t'),wm=mult
 const cm=()=>.96**(s.h.cos||0)*dsc(),cf=g=>g.i>=NT-3?400**Math.max(0,1-.5*s.dy):1;const cost=(g,k)=>cm()*cf(g)*g.b*1.15**s.n[G.indexOf(g)]*((1.15**k-1)/.15);
 function amt(g){const b=s.buy;if(b==-1){const n=s.n[G.indexOf(g)];return nxt(n)-n}if(b)return b;const first=cm()*cf(g)*g.b*1.15**s.n[G.indexOf(g)];return s.c<first?1:Math.max(1,Math.floor(Math.log(s.c*.15/first+1)/Math.log(1.15)))}
 function earn(x){s.c+=x;s.life+=x;s.all+=x}
-function toast(t){const e=$('#ts');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)}
+const TL=[],TQ=[];let tsh=0;
+function toast(t){TL.unshift([Date.now(),t]);if(TL.length>30)TL.pop();TQ.push(t);if(TQ.length>6)TQ.shift();if(!tsh)tnext();drawHist()}
+function tnext(){const e=$('#ts');if(!TQ.length){tsh=0;e.classList.remove('on');return}tsh=1;e.textContent=TQ.shift();e.classList.add('on');setTimeout(tnext,TQ.length?1300:2600)}
+function drawHist(){const h=$('#hist');if(h.hidden)return;h.innerHTML=TL.length?TL.map(x=>'<div><b>'+new Date(x[0]).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})+'</b>'+x[1].replace(/</g,'&lt;')+'</div>').join(''):'<div>Sin avisos todavía.</div>'}
+$('#hb').onclick=()=>{$('#hist').hidden=!$('#hist').hidden;drawHist()};
+$('#wbo').onclick=()=>{$('#wb').hidden=true};$('#wb').onclick=e=>{if(e.target.id==='wb')$('#wb').hidden=true};addEventListener('keydown',e=>{if(e.code==='Escape')$('#wb').hidden=true});
+function welcome(o){const L=[['Tiempo fuera',fmtT(o.raw)],['Monedas ganadas','+'+f(o.g)]];if(o.pu>.05)L.push(['Años de cava','+'+f(o.pu)]);if(o.ex)L.push(['Pedidos caducados',o.ex]);
+ $('#wbl').innerHTML=L.map(x=>'<div class="wr"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+(o.raw>o.cap?'<p class="hint">El progreso offline tiene un límite de '+Math.round(o.cap/3600)+' h.</p>':'');$('#wb').hidden=false;$('#wbo').focus()}
+let lastB='';
+function drawB(){if(!$('#bd').open)return;const L=[['Mejoras «Todo»',mult('a')],['Legado',lgM()],['Logros y rango',aM()],['Ceremonias',sx('a')],['Desafíos completados',chM()],['Estrellas',asM()],['Desafío: ritmo lento',s.ch=='sl'?.1:1],['Frenesí y reserva',fm()]].filter(x=>Math.abs(x[1]-1)>1e-9).sort((a,b)=>b[1]-a[1]);
+ const tot=L.reduce((a,x)=>a*x[1],1),mx=Math.max(...L.map(x=>Math.abs(Math.log10(x[1]))),1e-9);
+ const h=L.length?L.map(x=>'<div class="bk"><span>'+x[0]+'</span><b>×'+f(x[1])+'</b><i style="width:'+Math.max(2,Math.abs(Math.log10(x[1]))/mx*100).toFixed(0)+'%"></i></div>').join('')+'<div class="bk tot"><span>Multiplicador total</span><b>×'+f(tot)+'</b></div>':'<p class="empty">Aún no tienes multiplicadores.</p>';
+ const x2='<p class="hint">Además: mejoras de té ×'+f(mult('t'))+' · de teaware ×'+f(mult('w'))+' · sinergia +'+f(cache.syn*100)+' % por unidad.</p>';
+ if(h+x2!==lastB){lastB=h+x2;$('#bl').innerHTML=h+x2}}
 // DOM
 function build(id,k){const box=$(id);G.forEach((g,idx)=>{if(g.k!=k)return;const r=document.createElement('div');r.className='row';r.innerHTML='<span class="e"></span><div class="m"><b></b><small></small></div><button class="bt"></button>';r.querySelector('button').onclick=()=>buy(idx);g.r=r;box.appendChild(r)})}
 build('#tl',0);build('#wl',1);
@@ -219,7 +237,7 @@ function drawCh(){const now=Date.now();if(now-lastCh<2000)return;lastCh=now;cons
  const mn=Math.min(...H),mx=Math.max(...H),rg=Math.max(mx-mn,1),W=300,Hh=80,d='M'+H.map((v,i)=>(i/(H.length-1)*W).toFixed(1)+' '+(Hh-4-(v-mn)/rg*(Hh-8)).toFixed(1)).join('L');
  e.innerHTML='<path class="ca" d="'+d+'L'+W+' '+Hh+'L0 '+Hh+'Z"/><path class="cl" d="'+d+'"/>';
  $('#chm').textContent='Ingresos/s en escala logarítmica · últimos '+(H.length-1)+' min · de '+f(10**mn)+' a '+f(10**mx)+'/s'}
-function drawE(){if(cache.cps>s.pk)s.pk=cache.cps;const c=$('#sg').children;ST.forEach((x,i)=>c[i*2+1].textContent=x[1]());drawCh()}
+function drawE(){if(cache.cps>s.pk)s.pk=cache.cps;const c=$('#sg').children;ST.forEach((x,i)=>c[i*2+1].textContent=x[1]());drawCh();drawB()}
 let lastN=null;
 const gn=(g,i,k)=>{const n=s.n[i];return g.u/mile(n)*((n+k)*mile(n+k)-n*mile(n))};
 const CU=['Casa de té de Kioto','Mercader de Marrakech','Café de Viena','Hotel de Londres','Bazar de Estambul','Tienda de Hangzhou','Mercado de Darjeeling','Club de Bombay','Salón de té de París','Monasterio de Yunnan'];
@@ -306,7 +324,7 @@ $('#rs').onclick=()=>{if(confirm('¿Borrar toda la partida, incluido el legado? 
 // bucle
 const nvb={w:$('nav [data-t=w]'),u:$('nav [data-t=u]'),c:$('nav [data-t=c]')};
 calc();theme();
-{const off=Math.min((Date.now()-s.t)/1e3,(12+12*(s.h.off||0)+ssum('o'))*3600);if(off>60&&cache.cps>0){const g=cache.cps*off;earn(g);if(s.n[7]>0)s.pu=Math.min(120,s.pu+off*pur());toast('Mientras no estabas: +'+f(g))}}
+{const raw=(Date.now()-s.t)/1e3,cap=(12+12*(s.h.off||0)+ssum('o'))*3600,off=Math.min(raw,cap);if(off>60&&cache.cps>0){const g=cache.cps*off,p0=s.pu,ex=s.or.filter(o=>o.end<=Date.now()).length;earn(g);if(s.n[7]>0)s.pu=Math.min(120,s.pu+off*pur());welcome({off,raw,cap,g,pu:s.pu-p0,ex})}}
 s.or=s.or.filter(o=>o.end>Date.now());s.t=Date.now();rk=-1;draw();rk=RK.reduce((a,x,i)=>s.all>=x[0]?i:a,0);
 let last=performance.now();
 setInterval(()=>{const n=performance.now(),dt=Math.min((n-last)/1e3,5);last=n;s.pt+=dt;if(s.pt-s.ls>=60){s.ls=s.pt;s.hist.push(cache.cps);if(s.hist.length>120)s.hist.shift()}earn(cache.cps*dt*fm());if(s.n[7]>0)s.pu=Math.min(120,s.pu+dt*pur());orders(dt);if(n-lastAu>1500){lastAu=n;auto()}gold();draw()},100);
