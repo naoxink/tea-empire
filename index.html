@@ -118,10 +118,16 @@ nav button.has-badge .nav-badge{display:inline-block}
 .mix-card{--mix-accent:var(--jd);position:relative;overflow:hidden;min-width:0;padding:8px;border:1px solid var(--bd);border-left:3px solid var(--mix-accent);border-radius:9px;background:var(--cd)}
 .mix-card.mix-progress{width:100%;padding:6px 8px}
 .mix-card.mix-progress::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--mix-progress,0%);background:var(--mix-accent);opacity:.14;pointer-events:none;transition:width .1s linear}
-.mix-card.mix-progress>.mix-card-head{position:relative}
+.mix-card.mix-progress>.mix-card-head,.mix-card.mix-progress>summary{position:relative}
 .mix-card.pat-1{--mix-accent:var(--jd)}.mix-card.pat-2{--mix-accent:var(--am)}.mix-card.pat-3{--mix-accent:#a84b45}
 .mix-card.active{--mix-accent:var(--jd)}.mix-card.cooldown{--mix-accent:var(--ice)}
 .mix-card-head{display:flex;align-items:center;gap:8px;min-width:0}
+.mix-card.mix-progress>summary{list-style:none;cursor:pointer}
+.mix-card.mix-progress>summary::-webkit-details-marker{display:none}
+.mix-card.mix-progress>summary::after{content:"⌄";flex:none;color:var(--mu);font-size:14px;transition:transform .15s}
+.mix-card.mix-progress[open]>summary::after{transform:rotate(180deg)}
+.mix-card.mix-progress>summary:focus-visible{outline:2px solid var(--am);outline-offset:2px}
+.mix-card.mix-progress>.mix-effects{position:relative}
 .mix-header-title{flex:1;min-width:0}
 .mix-card-pair{display:flex;align-items:center;justify-content:center;gap:2px;flex:none;width:42px;height:36px;border-radius:7px;background:var(--no);font-size:17px}
 .mix-card-pair span{font-size:10px;color:var(--mu)}.mix-card-titles{flex:1;min-width:0}.mix-card-name{font-weight:700;line-height:1.2;overflow-wrap:anywhere}.mix-card-ingredients{margin-top:2px;color:var(--mu);font-size:11px;line-height:1.3}
@@ -140,7 +146,7 @@ nav button.has-badge .nav-badge{display:inline-block}
  <div class="top"><span id="co">0</span><span id="ps">0/s</span><span id="fz" class="fz" hidden></span>
   <div class="st"><span>Cosecha <b id="cv">1</b></span><span>Legado <b id="lg">0</b> <b id="lm"></b> <b id="sl" class="sl" hidden></b></span><span>Total <b id="al">0</b></span></div></div>
  <div class="rk"><span id="rn"></span><div class="pb"><div id="pf"></div></div><span id="rx"></span></div>
-  <div id="mix-status" class="mix-status" hidden aria-live="off"><div id="mix-active" class="mix-card mix-progress active" hidden><div class="mix-card-head"><div id="mix-active-name" class="mix-card-name mix-header-title"></div><time id="mix-active-time" class="mix-grade mix-card-time"></time></div></div><div id="mix-cooldown" class="mix-card mix-progress cooldown" hidden><div class="mix-card-head"><div class="mix-card-name mix-header-title">Recarga de mezclas</div><time id="mix-cooldown-time" class="mix-grade mix-card-time"></time></div></div></div>
+  <div id="mix-status" class="mix-status" hidden aria-live="off"><details id="mix-active" class="mix-card mix-progress active" hidden><summary class="mix-card-head"><div id="mix-active-name" class="mix-card-name mix-header-title"></div><time id="mix-active-time" class="mix-grade mix-card-time"></time></summary><div id="mix-active-effects" class="mix-effects"></div></details><div id="mix-cooldown" class="mix-card mix-progress cooldown" hidden><div class="mix-card-head"><div class="mix-card-name mix-header-title">Recarga de mezclas</div><time id="mix-cooldown-time" class="mix-grade mix-card-time"></time></div></div></div>
  <div class="by" id="by" hidden><button data-b="1" class="on">×1</button><button data-b="10">×10</button><button data-b="100">×100</button><button data-b="-1">Hito</button><button data-b="0">Máx</button></div>
 </header>
 <main>
@@ -236,9 +242,9 @@ function mixCard(B,{progress=null,time='',active=false}={}){const grade=MIX_GRAD
 function mxChk(){if(s.mx&&Date.now()>=s.mx.end){const n=blend(s.mx.i,s.mx.j).n;s.mx=null;calc();toast('La mezcla «'+n+'» se ha agotado')}}
 $('#mxt').onchange=e=>{s.mp[0]=+e.target.value;draw()};$('#mxv').onchange=e=>{s.mp[1]=+e.target.value;draw()};
 $('#mxb').onclick=()=>{const i=s.mp[0],j=s.mp[1],now=Date.now();if(now<s.mcd||ax()||!(s.n[i]>0&&s.n[NT+j]>0))return;const B=blend(i,j),k=i+'-'+j,nw=!s.mk[k];s.mk[k]=1;s.mx={i,j,end:now+6e5};s.mcd=now+6e5+18e4;calc();toast((nw?'Mezcla descubierta: ':'Mezcla: ')+B.n+(nw?' · +0,2 % ingresos':''));draw()};
-function drawMixStatus(){const now=Date.now(),B=ax(),activeLeft=B?Math.max(0,s.mx.end-now):0,cdLeft=Math.max(0,s.mcd-now),cooling=!B&&cdLeft>0,status=$('#mix-status'),active=$('#mix-active'),cooldown=$('#mix-cooldown');
+function drawMixStatus(){const now=Date.now(),B=ax(),activeLeft=B?Math.max(0,s.mx.end-now):0,cdLeft=Math.max(0,s.mcd-now),cooling=!B&&cdLeft>0,status=$('#mix-status'),active=$('#mix-active'),cooldown=$('#mix-cooldown'),wasHidden=active.hidden;
  status.hidden=!B&&!cooling;active.hidden=!B;cooldown.hidden=!cooling;
- if(B){const progress=(1-activeLeft/6e5)*100;active.style.setProperty('--mix-progress',progress+'%');
+ if(B){if(wasHidden){active.open=false;$('#mix-active-effects').innerHTML=efx(B)}const progress=(1-activeLeft/6e5)*100;active.style.setProperty('--mix-progress',progress+'%');
   $('#mix-active-name').textContent=B.n;$('#mix-active-name').title=B.n;$('#mix-active-time').textContent=mmss(Math.ceil(activeLeft/1e3))}
  if(cooling){const progress=(1-cdLeft/18e4)*100;cooldown.style.setProperty('--mix-progress',progress+'%');$('#mix-cooldown-time').textContent=mmss(Math.ceil(cdLeft/1e3))}}
 let lastMs='',lastMo='',lastMl='';
