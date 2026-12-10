@@ -200,6 +200,10 @@ button,.row,.up,.cs,.chapter,.guide{-webkit-user-select:none;user-select:none}
  .pb{flex:1 1 0;min-width:80px}
  #rx{flex:none}
 }
+.m small{display:block;-webkit-line-clamp:unset;height:auto;overflow:visible;font-variant-numeric:tabular-nums}
+.m small>span{display:block}
+.m small .pw{margin-top:1px}
+.m small .pw b{color:var(--am);font-weight:700}
 </style>
 </head>
 <body>
@@ -475,7 +479,7 @@ function drawN(){const near=c=>c<=s.c*3||(cache.cps>0&&(c-s.c)/cache.cps<=60),L=
  L.sort((a,b)=>(b.ok-a.ok)||(a.ok?(a.t-b.t)||(a.v-b.v):a.c-b.c));const top=L.slice(0,6).sort((a,b)=>a.c-b.c||(a.id<b.id?-1:1)),box=$('#nxl'),sig=top.map(x=>x.id+(x.k||'')).join();
  if(sig!==lastN){lastN=sig;box.innerHTML=top.length?top.map(x=>`<div class="row"><span class="e">${x.g?x.g.e:'⚙️'}</span><div class="m"></div><button class="bt" data-id="${x.id}"></button></div>`).join(''):'<p class="empty">Sigue recolectando: aún no hay nada cerca.</p>'}
  top.forEach((x,j)=>{const r=box.children[j],m=r.children[1],b=r.children[2];
-  m.innerHTML=x.g?'<b>'+x.g.n+(s.n[x.i]?'<em>×'+s.n[x.i]+'</em>':'')+'</b><small>+'+f(gn(x.g,x.i,x.k))+'/s'+(x.g.k?' · potencia a '+TEA[x.g.i][1]:'')+'</small>':'<b>'+x.u[1]+'</b><small>'+x.u[2]+'</small>';
+  m.innerHTML=x.g?'<b>'+x.g.n+(s.n[x.i]?'<em>×'+s.n[x.i]+'</em>':'')+'</b><small><span>+'+f(gn(x.g,x.i,x.k))+'/s</span>'+(x.g.k?'<span class="pw">Potencia a <b>'+TEA[x.g.i][1]+'</b></span>':'')+'</small>':'<b>'+x.u[1]+'</b><small>'+x.u[2]+'</small>';
   b.innerHTML=(x.ok?'Comprar'+(x.g?' ×'+x.k:''):'Faltan '+f(x.c-s.c))+'<small>Coste '+f(x.c)+'</small>';b.classList.toggle('no',!x.ok)})}
 function goal(){const gain=pgain();
  if(s.ch){const c=CH.find(x=>x[0]==s.ch);return 'Desafío «'+c[1]+'»: acumula '+f(c[3])+' monedas en esta dinastía (llevas '+f(s.life)+').'}
@@ -524,7 +528,7 @@ function draw(){
   const tease=!vis&&!teaser[g.k]&&(i==0||G[i-1].k!=g.k||s.n[i-1]>0||s.life>=G[i-1].b*.4);if(tease)teaser[g.k]=1;
   r.hidden=!(vis||tease);r.classList.toggle('lk',!vis);if(!vis&&!tease)return;
   const q=r.children;q[0].textContent=vis?g.e:'❔';const b=q[1].children[0];b.textContent=vis?g.n:'???';if(vis&&n)b.innerHTML=g.n+'<em>×'+n+'</em>';
-  q[1].children[1].textContent=vis?(n?f(g.tot)+'/s en total ('+f(g.u)+' c/u'+(mile(n)>1?' ×'+mile(n):'')+') · se duplica a las '+nxt(n):'Produce '+f(g.u)+'/s por unidad')+(g.k?' · potencia a '+TEA[g.i][1]:''):'Se desbloquea al acumular '+f(g.b*.4)+' en esta partida';
+  q[1].children[1].innerHTML=vis?(n?'<span>'+f(g.tot)+'/s en total ('+f(g.u)+' c/u'+(mile(n)>1?' ×'+mile(n):'')+')</span><span>Se duplica a las '+nxt(n)+'</span>':'<span>Produce '+f(g.u)+'/s por unidad</span>')+(g.k?'<span class="pw">Potencia a <b>'+TEA[g.i][1]+'</b></span>':''):'Se desbloquea al acumular '+f(g.b*.4)+' en esta partida';
   const bt=q[2],k=amt(g),c=cost(g,k);bt.innerHTML=(s.c>=c?'Comprar ×'+k:'Faltan '+f(c-s.c))+'<small>Coste '+f(c)+'</small>';bt.classList.toggle('no',s.c<c||!vis);bt.disabled=!vis});
  $('#tt').textContent=f(tt)+'/s';$('#wt').textContent=f(wt)+'/s · sinergia +'+f(cache.syn*100)+'% por unidad';
  let shown=0;UP.forEach(u=>{const v=!s.up[u[0]]&&s.life>=u[3]*.5;u.b.hidden=!v;if(v){shown++;u.b.classList.toggle('no',s.c<u[3]);u.b.querySelector('i').textContent=s.c>=u[3]?'Comprar · '+f(u[3]):'Faltan '+f(u[3]-s.c)}});
