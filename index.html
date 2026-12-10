@@ -475,7 +475,7 @@ function drawO(){const box=$('#orl');$('#or').hidden=!s.fl.orders;const sig=s.or
  $('#on').textContent=s.chr===1?'Capítulo 2: '+s.cod+'/10 · '+s.od+' totales':s.od+' entregados'}
 function drawN(){const near=c=>c<=s.c*3||(cache.cps>0&&(c-s.c)/cache.cps<=60),L=[];
  G.forEach((g,i)=>{if(!(s.n[i]>0||s.life>=g.b*.4)||(g.k&&!s.fl.w))return;const k=amt(g),c=cost(g,k);if(s.c>=c||near(c))L.push({id:'g'+i,g,i,k,c,ok:s.c>=c,t:1,v:c/gn(g,i,k)})});
- UP.forEach((u,i)=>{if(s.up[u[0]]||!s.fl.u||s.life<u[3]*.5)return;if(s.c>=u[3]||near(u[3]))L.push({id:'u'+i,u,c:u[3],ok:s.c>=u[3],t:0,v:u[3]})});
+ UP.forEach((u,i)=>{if(s.up[u[0]]||!s.fl.u||s.ch=='nu'||s.life<u[3]*.5)return;if(s.c>=u[3]||near(u[3]))L.push({id:'u'+i,u,c:u[3],ok:s.c>=u[3],t:0,v:u[3]})});
  L.sort((a,b)=>(b.ok-a.ok)||(a.ok?(a.t-b.t)||(a.v-b.v):a.c-b.c));const top=L.slice(0,6).sort((a,b)=>a.c-b.c||(a.id<b.id?-1:1)),box=$('#nxl'),sig=top.map(x=>x.id+(x.k||'')).join();
  if(sig!==lastN){lastN=sig;box.innerHTML=top.length?top.map(x=>`<div class="row"><span class="e">${x.g?x.g.e:'⚙️'}</span><div class="m"></div><button class="bt" data-id="${x.id}"></button></div>`).join(''):'<p class="empty">Sigue recolectando: aún no hay nada cerca.</p>'}
  top.forEach((x,j)=>{const r=box.children[j],m=r.children[1],b=r.children[2];
@@ -531,8 +531,8 @@ function draw(){
   q[1].children[1].innerHTML=vis?(n?'<span>'+f(g.tot)+'/s · ('+f(g.u)+' c/u'+(mile(n)>1?' ×'+mile(n):'')+')</span><span>Se duplica a las '+nxt(n)+'</span>':'<span>Produce '+f(g.u)+'/s por unidad</span>')+(g.k?'<span class="pw">Potencia a <b>'+TEA[g.i][1]+'</b></span>':''):'Se desbloquea al acumular '+f(g.b*.4)+' en esta partida';
   const bt=q[2],k=amt(g),c=cost(g,k);bt.innerHTML=(s.c>=c?'Comprar ×'+k:'Faltan '+f(c-s.c))+'<small>Coste '+f(c)+'</small>';bt.classList.toggle('no',s.c<c||!vis);bt.disabled=!vis});
  $('#tt').textContent=f(tt)+'/s';$('#wt').textContent=f(wt)+'/s · sinergia +'+f(cache.syn*100)+'% por unidad';
- let shown=0;UP.forEach(u=>{const v=!s.up[u[0]]&&s.life>=u[3]*.5;u.b.hidden=!v;if(v){shown++;u.b.classList.toggle('no',s.c<u[3]);u.b.querySelector('i').textContent=s.c>=u[3]?'Comprar · '+f(u[3]):'Faltan '+f(u[3]-s.c)}});
- $('#ue').textContent=shown?'':'Sin mejoras disponibles por ahora.';
+ let shown=0;UP.forEach(u=>{const v=s.ch!='nu'&&!s.up[u[0]]&&s.life>=u[3]*.5;u.b.hidden=!v;if(v){shown++;u.b.classList.toggle('no',s.c<u[3]);u.b.querySelector('i').textContent=s.c>=u[3]?'Comprar · '+f(u[3]):'Faltan '+f(u[3]-s.c)}});
+ $('#ue').textContent=s.ch=='nu'?'Las mejoras no están disponibles hasta que completes el desafío «Sin mejoras».':shown?'':'Sin mejoras disponibles por ahora.';
  const gain=pgain();$('#pn').textContent='+'+f(gain)+' legado';
  $('#pd').textContent='Reinicia tu imperio y gana +3 % de ingresos permanentes por punto de legado, más puntos para gastar en Herencia. Necesitas acumular 1 T (un billón) en esta partida. Cada dinastía cambia el aspecto del juego, y cada '+ERLEN+' empieza una nueva era.';$('#pb').disabled=gain<1;drawH();drawN();drawC();drawE();drawO();drawX();drawMixStatus();drawM()}
 function harvest(e){s.cl++;earn(cache.click);const el=document.createElement('span');el.className='fl';el.textContent='+'+f(cache.click);const r=$('#clk').getBoundingClientRect();
