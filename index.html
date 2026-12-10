@@ -166,7 +166,7 @@ button,.row,.up,.cs,.chapter,.guide{-webkit-user-select:none;user-select:none}
  .m b{white-space:normal;overflow:visible;text-overflow:clip;font-size:15px}
  .m small{display:block;-webkit-line-clamp:unset;height:auto;overflow:visible;font-size:13px;line-height:1.35}
  .od small,.cs small,.ct span:first-child,.oh span:first-child,
- .chapter-head span:first-child,.st span,#rn,#co{white-space:normal;overflow:visible;text-overflow:clip}
+ .chapter-head span:first-child{white-space:normal;overflow:visible;text-overflow:clip}
  .p h2{white-space:normal;flex-wrap:wrap}
  .p h2 small{overflow:visible;text-overflow:clip;white-space:normal}
  .bt{min-width:104px;max-width:42%;white-space:normal;min-height:44px}
@@ -186,6 +186,19 @@ button,.row,.up,.cs,.chapter,.guide{-webkit-user-select:none;user-select:none}
  .guide-actions button{padding:9px 12px;font-size:13px}
  #mxw select,#tis{font-size:16px;padding:10px}   /* 16px evita el zoom automático de iOS */
  #mxb,#tsh{padding:12px}
+ /* Estadísticas de la cabecera: cada dato entero, y si no caben, salta el dato completo */
+ .st{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:13px}
+ .st span{white-space:nowrap;overflow:visible;text-overflow:clip}
+ .st .sl{display:inline-block;white-space:nowrap;flex:none}
+
+ /* Dinero: una sola línea */
+ #co{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+ /* Rango en su propia línea; barra y meta debajo */
+ .rk{flex-wrap:wrap;gap:2px 8px}
+ #rn{flex:1 1 100%;white-space:normal;overflow:visible}
+ .pb{flex:1 1 0;min-width:80px}
+ #rx{flex:none}
 }
 </style>
 </head>
