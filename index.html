@@ -438,7 +438,7 @@ $('#pul').onclick=e=>{const b=e.target.closest('.bt');if(!b)return;const p=PU[+b
 $('#asb').onclick=()=>{if(!s.up.fin)return;const g=asGain();if(!confirm('¿Ascender? Ganarás '+g+' estrella(s). Se reinician monedas, edificios, mejoras, legado y Herencia. Conservas logros, desafíos, estrellas y la cava.'))return;
  s.as+=g;s.mx=null;s.mcd=0;s.lg=0;s.sp=0;s.h={};s.au=0;s.c=0;s.life=0;s.all=0;s.n=G.map(()=>0);s.up={};s.or=[];s.cod=0;s.chr=0;s.ch='';s.chn='';rk=0;calc();theme();draw();save();toast('Ascensión: +'+g+' ★')};
 function chk(){if(!s.ch)return;const c=CH.find(x=>x[0]==s.ch);if(c&&s.life>=c[3]){s.chd[c[0]]=1;s.ch='';toast('Desafío completado: '+c[1]+' · +10 % ingresos');calc()}}
-function drawX(){const pv=s.n[7]>0||s.pu>0;$('#pu').hidden=!pv;
+function drawX(){const pv=s.n[7]>0||s.pu>=PU[0][2];$('#pu').hidden=!pv;
  if(pv){$('#pun').textContent=f(s.pu)+' años · +'+f(pur()*60)+'/min';[...$('#pul').children].forEach((r,i)=>{const b=r.children[2];b.innerHTML='Usar<small>Coste '+PU[i][2]+' años</small>';b.classList.toggle('no',s.pu<PU[i][2])})}
  const nc=Object.keys(s.chd).length;$('#chw').hidden=!s.dy;$('#chn').textContent=nc+'/'+CH.length+' · +'+nc*10+' % ingresos';
  CH.forEach((c,i)=>{const d=!!s.chd[c[0]],r=$('#chl').children[i],b=r.children[2];r.children[1].innerHTML='<b>'+c[1]+(d?'<em>✓</em>':'')+'</b><small>'+c[2]+' · meta '+f(c[3])+' · +10 % ingresos</small>';
