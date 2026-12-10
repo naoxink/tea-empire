@@ -139,6 +139,10 @@ nav button.has-badge .nav-badge{display:inline-block}
 :root{--ice:#4b9fc5}
 @media(prefers-color-scheme:dark){:root{--ice:#79c9ec}}
 @media(prefers-color-scheme:dark){#mxb{color:#0e1614}}
+#tw{margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)}
+#tis{font:inherit;color:var(--ink);background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:6px;min-width:0;width:100%}
+#tsh{margin-top:8px;width:100%;border:1px solid var(--jd);background:var(--jd);color:#fff;border-radius:8px;padding:8px 12px;font-weight:600}
+@media(prefers-color-scheme:dark){#tsh{color:#0e1614}}
 </style>
 </head>
 <body>
@@ -168,7 +172,7 @@ nav button.has-badge .nav-badge{display:inline-block}
  <section class="p" id="u" hidden><h2>Mejoras</h2><div id="ups"></div><p class="empty" id="ue"></p>
   <div class="pg"><h2>Dinastía <small id="pn"></small></h2><p class="hint" id="pd"></p><button id="pb" disabled>Fundar dinastía</button><div id="chw" hidden><h2>Desafíos <small id="chn"></small></h2><p class="hint">Elige uno antes de fundar dinastía: esa partida tendrá la restricción. Al acumular la meta lo completas y ganas un bonus permanente.</p><div id="chl"></div></div><div id="asw" hidden><h2>Ascensión <small id="asn"></small></h2><p class="hint" id="asd"></p><button id="asb" disabled>Ascender</button></div><div id="hr" hidden><h2>Herencia <small id="hn"></small></h2><div id="hl"></div></div></div></section>
  <section class="p" id="c" hidden><h2>Ceremonias <small id="cn"></small></h2><p class="hint" style="margin:0 0 8px">Reúne 10, 40 y 100 unidades de un té y de su teaware pareja para subir el nivel de cada ceremonia y ganar su bonus.</p><div id="clist"></div><div id="mxw" hidden><h2>Taller de mezclas <small id="mxn"></small></h2><p class="hint" style="margin:0 0 8px">Elige un té y un teaware que tengas: cada pareja da una mezcla única durante 10 min, con ventajas y a veces desventajas. Prueba todas las combinaciones.</p><div class="mxs"><select id="mxt" aria-label="Té"></select><select id="mxv" aria-label="Teaware"></select></div><div id="mxo"></div><button id="mxb">Preparar mezcla (10 min)</button><details id="mxd"><summary>Cuaderno de mezclas</summary><div id="mxl"></div></details></div></section>
- <section class="p" id="e"><h2>Estadísticas</h2><div class="sg" id="sg"></div><svg id="ch" viewBox="0 0 300 80" preserveAspectRatio="none"></svg><p class="hint" id="chm"></p><details id="bd"><summary>Origen de tus ingresos</summary><div id="bl"></div></details></section>
+ <section class="p" id="e"><h2>Estadísticas</h2><div class="sg" id="sg"></div><svg id="ch" viewBox="0 0 300 80" preserveAspectRatio="none"></svg><p class="hint" id="chm"></p><details id="bd"><summary>Origen de tus ingresos</summary><div id="bl"></div></details><div id="tw"><h2>Títulos <small id="tin"></small></h2><select id="tis" aria-label="Título"></select><button id="tsh">Descargar imagen</button><p class="hint">Genera una tarjeta con tu título y tus estadísticas para enseñarla.</p></div></section>
  <section class="p" id="a"><h2>Logros <small id="at"></small></h2><div id="alist"></div></section>
 </main>
 <nav id="nv"><button data-t="h" class="on">Cosecha</button><button data-t="t">Tés</button><button data-t="w">Teaware<span class="nav-badge"></span></button><button data-t="c"><span class="nav-label">Ceremonias</span><span class="nav-badge"></span></button><button data-t="u">Mejoras<span class="nav-badge"></span></button><button data-t="e a chp">Progreso</button></nav>
@@ -197,7 +201,7 @@ const A=[['c1','Primera hoja','Recolecta una hoja a mano',()=>s.cl>=1],['c2','Ma
 let lastA=-1;
 const rkOf=()=>RK.reduce((a,x,i)=>s.all>=x[0]?i:a,0),aM=()=>1+.02*Object.keys(s.ach).length+.05*rkOf();
 function drawA(){const n=Object.keys(s.ach).length;$('#at').textContent=n+'/'+A.length+' · +'+n*2+' % ingresos';$('#alist').innerHTML=A.map(a=>`<div class="ac${s.ach[a[0]]?' on':''}"><i>${s.ach[a[0]]?'🏆':'🔒'}</i><div><b>${a[1]}</b><small>${a[2]}</small></div></div>`).join('')}
-const fresh=()=>({mk:{},mx:null,mcd:0,mp:[0,0],ch:'',chn:'',chd:{},as:0,pu:0,bx:0,or:[],od:0,cod:0,oid:0,pt:0,ls:0,hist:[],pk:0,gs:0,gb:0,h:{},sp:0,au:0,gc:0,dy:0,chr:0,introPending:'',guideSeen:{},guideVisited:{},fl:{},ach:{},cl:0,c:0,life:0,all:0,lg:0,n:G.map(()=>0),up:{},buy:1,t:Date.now()});
+const fresh=()=>({ti:'',mk:{},mx:null,mcd:0,mp:[0,0],ch:'',chn:'',chd:{},as:0,pu:0,bx:0,or:[],od:0,cod:0,oid:0,pt:0,ls:0,hist:[],pk:0,gs:0,gb:0,h:{},sp:0,au:0,gc:0,dy:0,chr:0,introPending:'',guideSeen:{},guideVisited:{},fl:{},ach:{},cl:0,c:0,life:0,all:0,lg:0,n:G.map(()=>0),up:{},buy:1,t:Date.now()});
 let s=fresh(),rk=0,cache={};
 function load(raw){try{const o=JSON.parse(raw);if(o&&typeof o.c==='number'){s=Object.assign(fresh(),o);s.fl=s.fl||{};s.guideSeen=s.guideSeen||{};s.guideVisited=s.guideVisited||{};if(o.fl&&(o.fl.w||o.fl.u)){Object.assign(s.fl,{w:1,u:1,ceremony:1,orders:1,mix:1,gold:1});Object.assign(s.guideSeen,{harvest:1,tea:1,ware:1,ceremony:1,upgrade:1,orders:1,mix:1,chapter:1})}s.cod=Number.isFinite(+o.cod)?Math.max(0,+o.cod):0;s.chr=Number.isFinite(+o.chr)?Math.max(0,Math.min(3,+o.chr)):0;s.n=G.map((_,i)=>s.n[i]||0);return true}}catch(e){}return false}
 load(localStorage.getItem(KEY));
@@ -386,7 +390,7 @@ function drawCh(){const now=Date.now();if(now-lastCh<2000)return;lastCh=now;cons
  const mn=Math.min(...H),mx=Math.max(...H),rg=Math.max(mx-mn,1),W=300,Hh=80,d='M'+H.map((v,i)=>(i/(H.length-1)*W).toFixed(1)+' '+(Hh-4-(v-mn)/rg*(Hh-8)).toFixed(1)).join('L');
  e.innerHTML='<path class="ca" d="'+d+'L'+W+' '+Hh+'L0 '+Hh+'Z"/><path class="cl" d="'+d+'"/>';
  $('#chm').textContent='Ingresos/s en escala logarítmica · últimos '+(H.length-1)+' min · de '+f(10**mn)+' a '+f(10**mx)+'/s'}
-function drawE(){if(cache.cps>s.pk)s.pk=cache.cps;const c=$('#sg').children;ST.forEach((x,i)=>c[i*2+1].textContent=x[1]());drawCh();drawB()}
+function drawE(){if(cache.cps>s.pk)s.pk=cache.cps;const c=$('#sg').children;ST.forEach((x,i)=>c[i*2+1].textContent=x[1]());drawCh();drawB();drawT()}
 let lastN=null;
 const gn=(g,i,k)=>{const n=s.n[i];return g.u/mile(n)*((n+k)*mile(n+k)-n*mile(n))};
 const CU=['Casa de té de Kioto','Mercader de Marrakech','Café de Viena','Hotel de Londres','Bazar de Estambul','Tienda de Hangzhou','Mercado de Darjeeling','Club de Bombay','Salón de té de París','Monasterio de Yunnan'];
@@ -485,6 +489,57 @@ $('#sv').onclick=()=>{save();toast('Partida guardada')};
 $('#ex').onclick=()=>{save();const t=btoa(JSON.stringify(s));(navigator.clipboard?navigator.clipboard.writeText(t).then(()=>toast('Copiada al portapapeles'),()=>prompt('Copia tu partida:',t)):Promise.resolve(prompt('Copia tu partida:',t)))};
 $('#im').onclick=()=>{const t=prompt('Pega tu partida exportada:');if(!t)return;let ok=false;try{ok=load(atob(t.trim()))}catch(e){}if(ok){calc();theme();draw();save();toast('Partida importada')}else toast('Código no válido')};
 $('#rs').onclick=()=>{if(confirm('¿Borrar toda la partida, incluido el legado? No se puede deshacer.')){localStorage.removeItem(KEY);s=fresh();rk=0;calc();theme();draw()}};
+// títulos y tarjeta exportable
+const TIE=['🌱','🏡','🌳','🏪','📦','🏯','👑','🌍','🚀','🪐','🌌','⏳','🌀'];
+const TI=RK.map((r,i)=>({id:'r'+i,e:TIE[i],n:r[1].replace(' 🌍',''),ok:()=>s.all>=r[0],rq:'Acumula '+f(r[0])})).concat([
+ {id:'d1',e:'🏛️',n:'Fundador de dinastía',ok:()=>s.dy>=1,rq:'Funda una dinastía'},
+ {id:'ce',e:'🎐',n:'Gran sacerdote del té',ok:()=>SETS.every(x=>sLv(x)>0),rq:'Activa las 13 ceremonias'},
+ {id:'ch',e:'⚔️',n:'Campeón de desafíos',ok:()=>Object.keys(s.chd).length>=CH.length,rq:'Completa los 4 desafíos'},
+ {id:'mx',e:'🫖',n:'Maestro mezclador',ok:()=>Object.keys(s.mk).length>=50,rq:'Descubre 50 mezclas'},
+ {id:'fin',e:'🏆',n:'Artífice de la Gran Obra',ok:()=>!!s.up.fin||s.as>0,rq:'Completa la Gran Obra'},
+ {id:'as',e:'⭐',n:'Ascendido',ok:()=>s.as>0,rq:'Asciende una vez'}
+]);
+const curTi=()=>TI.find(t=>t.id===s.ti&&t.ok())||TI.filter(t=>t.id[0]=='r'&&t.ok()).pop();
+let lastTi='';
+function drawT(){const sig=TI.map(t=>t.ok()?1:0).join('')+'|'+s.ti;if(sig===lastTi)return;lastTi=sig;
+ const sel=$('#tis');sel.innerHTML=TI.map(t=>'<option value="'+t.id+'"'+(t.ok()?'':' disabled')+'>'+(t.ok()?t.e+' '+t.n:'🔒 '+t.n+' · '+t.rq)+'</option>').join('');
+ sel.value=curTi().id;$('#tin').textContent=TI.filter(t=>t.ok()).length+'/'+TI.length}
+$('#tis').onchange=e=>{s.ti=e.target.value;lastTi='';drawT();save()};
+const rr=(x,a,b,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h)};
+function wrapT(x,t,mw){const L=[];let l='';t.split(' ').forEach(p=>{const n=l?l+' '+p:p;if(l&&x.measureText(n).width>mw){L.push(l);l=p}else l=n});L.push(l);return L}
+function card(){
+ const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),t=curTi(),
+  [h,mt]=ERA_COLORS[Math.floor(s.dy/ERLEN)%ERA_COLORS.length],ac=s.dy?'hsl('+h+' 40% 56%)':'#5fb59b',gd=s.dy?mt:'#e6a653',
+  sf='Georgia,"Iowan Old Style",serif',ss='system-ui,-apple-system,"Segoe UI",sans-serif';
+ const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0e1614');bg.addColorStop(1,'#1a2b26');x.fillStyle=bg;x.fillRect(0,0,W,H);
+ x.strokeStyle=gd;x.lineWidth=3;rr(x,40,40,W-80,H-80,36);x.stroke();
+ x.textAlign='center';x.textBaseline='alphabetic';
+ x.fillStyle=ac;x.font='600 34px '+ss;if('letterSpacing' in x)x.letterSpacing='8px';x.fillText('IMPERIO DEL TÉ',W/2,140);if('letterSpacing' in x)x.letterSpacing='0px';
+ x.fillStyle='rgba(255,255,255,.05)';x.beginPath();x.arc(W/2,345,150,0,7);x.fill();
+ x.textBaseline='middle';x.font='170px '+ss;x.fillStyle='#fff';x.fillText(t.e,W/2,350);x.textBaseline='alphabetic';
+ let L,fs=84;for(;fs>=60;fs-=12){x.font='700 '+fs+'px '+sf;L=wrapT(x,t.n,880);if(L.length<=2)break}
+ x.fillStyle='#e3ece8';L.forEach((l,i)=>x.fillText(l,W/2,570+i*(fs+14)));
+ const sy=570+(L.length-1)*(fs+14)+70;
+ x.fillStyle=gd;x.font='600 34px '+ss;x.fillText((s.dy?'Dinastía '+ROM(s.dy+1)+' · '+eraN():'Primera dinastía')+(s.as?' · '+s.as+' ★':''),W/2,sy);
+ const st=[['Monedas totales',f(s.all)],['Máx. ingresos',f(Math.max(s.pk,cache.cps))+'/s'],['Tiempo jugado',fmtT(s.pt)],
+  ['Logros',Object.keys(s.ach).length+'/'+A.length],['Ceremonias',SETS.reduce((a,y)=>a+sLv(y),0)+'/'+SETS.length*3],['Mezclas',Object.keys(s.mk).length+'/'+TEA.length*WARE.length]];
+ st.forEach((q,i)=>{const bx=80+(i%2)*480,by=780+Math.floor(i/2)*154;
+  x.fillStyle='rgba(255,255,255,.05)';rr(x,bx,by,440,130,22);x.fill();
+  x.fillStyle='#e3ece8';x.font='700 46px '+sf;x.fillText(q[1],bx+220,by+68);
+  x.fillStyle='#8da39b';x.font='26px '+ss;x.fillText(q[0],bx+220,by+106)});
+ x.fillStyle='#8da39b';x.font='26px '+ss;
+ x.fillText(new Date().toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'})+(location.protocol.startsWith('http')?' · '+location.host+location.pathname.replace(/index\.html$/,''):''),W/2,1272);
+ return c}
+const canShr=matchMedia('(pointer:coarse)').matches&&!!navigator.canShare;
+$('#tsh').textContent=canShr?'Compartir imagen':'Descargar imagen';
+$('#tsh').onclick=async()=>{
+ const blob=await new Promise(r=>card().toBlob(r,'image/png'));if(!blob){toast('No se pudo generar la imagen');return}
+ const file=new File([blob],'imperio-del-te.png',{type:'image/png'});
+ if(canShr&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file],title:'Imperio del Té',text:'Soy «'+curTi().n+'» en Imperio del Té 🍵'});return}
+  catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='imperio-del-te.png';document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1e4);toast('Imagen descargada')};
 // bucle
 const nvb={w:$('nav [data-t=w]'),u:$('nav [data-t=u]'),c:$('nav [data-t=c]')};
 calc();theme();
