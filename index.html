@@ -143,6 +143,50 @@ nav button.has-badge .nav-badge{display:inline-block}
 #tis{font:inherit;color:var(--ink);background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:6px;min-width:0;width:100%}
 #tsh{margin-top:8px;width:100%;border:1px solid var(--jd);background:var(--jd);color:#fff;border-radius:8px;padding:8px 12px;font-weight:600}
 @media(prefers-color-scheme:dark){#tsh{color:#0e1614}}
+/* ===== Mejoras móvil ===== */
+/* 1) Evitar selección de texto al tocar (y el menú de copiar/lupa de iOS) */
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+input,textarea,select,#hist{-webkit-user-select:text;user-select:text}
+button,.row,.up,.cs,.chapter,.guide{-webkit-user-select:none;user-select:none}
+
+@media(max-width:899px){
+ body{font-size:15px;line-height:1.35}
+
+ /* 2) Barra inferior: texto mayor y ancho según contenido */
+ nav button{
+  flex:1 1 auto;               /* "Ceremonias" recibe más ancho que "Tés" */
+  padding:12px 4px;
+  min-height:52px;
+  font-size:clamp(12px,3.6vw,14px);
+  line-height:1.1;
+ }
+ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+
+ /* 3) Textos que se cortaban: permitir varias líneas */
+ .m b{white-space:normal;overflow:visible;text-overflow:clip;font-size:15px}
+ .m small{display:block;-webkit-line-clamp:unset;height:auto;overflow:visible;font-size:13px;line-height:1.35}
+ .od small,.cs small,.ct span:first-child,.oh span:first-child,
+ .chapter-head span:first-child,.st span,#rn,#co{white-space:normal;overflow:visible;text-overflow:clip}
+ .p h2{white-space:normal;flex-wrap:wrap}
+ .p h2 small{overflow:visible;text-overflow:clip;white-space:normal}
+ .bt{min-width:104px;max-width:42%;white-space:normal;min-height:44px}
+
+ /* 4) Fuentes pequeñas → más legibles */
+ .st,.rk,.hint,.empty,.gl,.up span,.up i,.ac small,.od small,.cs small,
+ .guide-copy small,.chapter small,.save-state,#hist,.bk,.sg,.ef,.mix-status{font-size:13px}
+ .bt{font-size:13px}.bt small{font-size:12px}
+ .up b,.guide-copy b,.chapter-head,.mix-card-ingredients,.mix-grade{font-size:13px}
+ .st .sl{font-size:11px;line-height:16px}
+ #co{font-size:28px}
+ #clk b{font-size:18px}
+
+ /* 5) Zonas de toque cómodas */
+ .by button{padding:10px 0;font-size:14px}
+ .ft button,.pg button{padding:10px 14px;font-size:14px}
+ .guide-actions button{padding:9px 12px;font-size:13px}
+ #mxw select,#tis{font-size:16px;padding:10px}   /* 16px evita el zoom automático de iOS */
+ #mxb,#tsh{padding:12px}
+}
 </style>
 </head>
 <body>
