@@ -383,11 +383,11 @@ let activeGuide='';
 const GUIDE=[
  ['harvest','🍃','Primer paso','Pulsa «Recolectar hojas» o usa la barra espaciadora para conseguir tus primeras monedas.','Recolectar','h',()=>!s.n[0],()=>s.n[0]>0],
  ['tea','🍵','Contrata producción','Compra un recolector y luego tés: producirán monedas aunque no estés pulsando.','Ver tés','t',()=>s.n[0]>0&&s.n[1]==0,()=>s.n[1]>0],
- ['ware','🏺','Nueva sinergia','El teaware produce por sí solo y potencia al té situado en la misma posición.','Ver teaware','w',()=>!!s.fl.w&&s.n[NT]==0,()=>s.n[NT]>0],
- ['ceremony','🎐','Activar una ceremonia','Reúne 10 unidades de un té y su teaware pareja para ganar un bonus permanente.','Ver ceremonias','c',()=>!!s.fl.ceremony&&!SETS.some(x=>sLv(x)>0),()=>SETS.some(x=>sLv(x)>0)],
- ['upgrade','⚙️','Multiplica tu imperio','Las mejoras son compras únicas que multiplican categorías enteras de producción.','Ver mejoras','u',()=>!!s.fl.u&&!Object.keys(s.up).length,()=>Object.keys(s.up).length>0],
+ ['ware','🏺','Nueva sinergia','El teaware produce por sí solo y potencia al té situado en la misma posición.','Ver teaware','w',()=>!!s.fl.w&&s.ch!='nw'&&s.n[NT]==0,()=>s.n[NT]>0],
+ ['ceremony','🎐','Activar una ceremonia','Reúne 10 unidades de un té y su teaware pareja para ganar un bonus permanente.','Ver ceremonias','c',()=>!!s.fl.ceremony&&s.ch!='nw'&&!SETS.some(x=>sLv(x)>0),()=>SETS.some(x=>sLv(x)>0)],
+ ['upgrade','⚙️','Multiplica tu imperio','Las mejoras son compras únicas que multiplican categorías enteras de producción.','Ver mejoras','u',()=>!!s.fl.u&&s.ch!='nu'&&!Object.keys(s.up).length,()=>Object.keys(s.up).length>0],
  ['orders','📦','Entrega pedidos','Completa el encargo antes de que termine el tiempo para conseguir monedas o un frenesí. Los primeros pedidos son más sencillos.','Ver pedidos','or',()=>!!s.fl.orders&&s.cod==0,()=>s.cod>0],
- ['mix','🫖','Descubre mezclas','Combina un té y un teaware para activar una mezcla temporal con ventajas y, a veces, desventajas.','Ver taller','c',()=>!!s.fl.mix,()=>Object.keys(s.mk).length>0],
+ ['mix','🫖','Descubre mezclas','Combina un té y un teaware para activar una mezcla temporal con ventajas y, a veces, desventajas.','Ver taller','c',()=>!!s.fl.mix&&s.ch!='nw',()=>Object.keys(s.mk).length>0],
  ['gold','🍁','Hojas doradas','Una hoja dorada aparece de vez en cuando: tócala antes de que desaparezca para recibir una recompensa.','Entendido','dismiss',()=>!!s.fl.gold,()=>s.gc>0],
  ['chapter','Ⅰ','Tres capítulos','Completa la ruta para desbloquear costes mejores e ingresos permanentes durante esta dinastía.','Ver ruta','chp',()=>s.n.reduce((a,n)=>a+n,0)>=25&&s.chr<CHAPTERS.length,()=>s.chr>0]
 ];
@@ -474,7 +474,7 @@ function drawO(){const box=$('#orl');$('#or').hidden=!s.fl.orders;const sig=s.or
   d.children[3].firstChild.style.width=Math.min(100,o.pg/o.tg*100)+'%';d.classList.toggle('ug',r<20)});
  $('#on').textContent=s.chr===1?'Capítulo 2: '+s.cod+'/10 · '+s.od+' totales':s.od+' entregados'}
 function drawN(){const near=c=>c<=s.c*3||(cache.cps>0&&(c-s.c)/cache.cps<=60),L=[];
- G.forEach((g,i)=>{if(!(s.n[i]>0||s.life>=g.b*.4)||(g.k&&!s.fl.w))return;const k=amt(g),c=cost(g,k);if(s.c>=c||near(c))L.push({id:'g'+i,g,i,k,c,ok:s.c>=c,t:1,v:c/gn(g,i,k)})});
+ G.forEach((g,i)=>{if(!(s.n[i]>0||s.life>=g.b*.4)||(g.k&&(!s.fl.w||s.ch=='nw')))return;const k=amt(g),c=cost(g,k);if(s.c>=c||near(c))L.push({id:'g'+i,g,i,k,c,ok:s.c>=c,t:1,v:c/gn(g,i,k)})});
  UP.forEach((u,i)=>{if(s.up[u[0]]||!s.fl.u||s.ch=='nu'||s.life<u[3]*.5)return;if(s.c>=u[3]||near(u[3]))L.push({id:'u'+i,u,c:u[3],ok:s.c>=u[3],t:0,v:u[3]})});
  L.sort((a,b)=>(b.ok-a.ok)||(a.ok?(a.t-b.t)||(a.v-b.v):a.c-b.c));const top=L.slice(0,6).sort((a,b)=>a.c-b.c||(a.id<b.id?-1:1)),box=$('#nxl'),sig=top.map(x=>x.id+(x.k||'')).join();
  if(sig!==lastN){lastN=sig;box.innerHTML=top.length?top.map(x=>`<div class="row"><span class="e">${x.g?x.g.e:'⚙️'}</span><div class="m"></div><button class="bt" data-id="${x.id}"></button></div>`).join(''):'<p class="empty">Sigue recolectando: aún no hay nada cerca.</p>'}
@@ -507,12 +507,12 @@ function draw(){
  unlockFeatures();
  drawGuide();
  const navButtons=[...document.querySelectorAll('#nv button')];
- navButtons.find(x=>x.dataset.t==='w')?.classList.toggle('has-badge',!!s.fl.w&&!s.guideVisited.ware&&!s.guideSeen.ware);
+ navButtons.find(x=>x.dataset.t==='w')?.classList.toggle('has-badge',!!s.fl.w&&s.ch!='nw'&&!s.guideVisited.ware&&!s.guideSeen.ware);
  navButtons.find(x=>x.dataset.t==='c')?.classList.toggle('has-badge',!!s.fl.ceremony&&(!s.guideVisited.ceremony&&!s.guideSeen.ceremony||s.fl.mix&&!s.guideVisited.mix&&!s.guideSeen.mix));
  navButtons.find(x=>x.dataset.t==='u')?.classList.toggle('has-badge',!!s.fl.u&&!s.guideVisited.upgrade&&!s.guideSeen.upgrade);
  let nw=0;A.forEach(a=>{if(!s.ach[a[0]]&&a[3]()){s.ach[a[0]]=1;nw++;toast('🏆 Logro: '+a[1]+' · +2 % ingresos')}});if(nw)calc();
  const na=Object.keys(s.ach).length;if(na!==lastA){lastA=na;drawA()}
- $('#c').hidden=!s.fl.ceremony;nvb.c.hidden=!s.fl.ceremony;$('#mxw').hidden=!s.fl.mix;$('#w').hidden=!s.fl.w;$('#u').hidden=!s.fl.u;nvb.w.hidden=!s.fl.w;nvb.u.hidden=!s.fl.u;
+ const nwc=s.ch=='nw';$('#c').hidden=!s.fl.ceremony||nwc;nvb.c.hidden=!s.fl.ceremony||nwc;$('#mxw').hidden=!s.fl.mix;$('#w').hidden=!s.fl.w||nwc;$('#u').hidden=!s.fl.u;nvb.w.hidden=!s.fl.w||nwc;nvb.u.hidden=!s.fl.u;
  const ritualLabel=navButtons.find(x=>x.dataset.t==='c')?.querySelector('.nav-label');
  if(ritualLabel&&ritualLabel.textContent!==(s.fl.mix?'Mezclas':'Ceremonias'))ritualLabel.textContent=s.fl.mix?'Mezclas':'Ceremonias';
  $('#by').hidden=s.n.reduce((a,b)=>a+b,0)<10;$('#lg').parentElement.hidden=!(s.lg||s.all>=1e11);document.querySelector('.pg').hidden=!(s.lg||s.all>=1e11);
