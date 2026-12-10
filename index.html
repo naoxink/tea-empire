@@ -478,7 +478,7 @@ document.addEventListener('keydown',e=>{if(e.code==='Space'&&document.activeElem
 $('#by').onclick=e=>{const b=e.target.closest('button');if(b){s.buy=+b.dataset.b;draw()}};
 $('#nv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='w')s.guideVisited.ware=1;if(b.dataset.t==='c'){s.guideVisited.ceremony=1;if(s.fl.mix)s.guideVisited.mix=1}if(b.dataset.t==='u')s.guideVisited.upgrade=1;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.p').forEach(p=>p.classList.toggle('on',b.dataset.t.split(' ').includes(p.id)));drawGuide();scrollTo(0,0)};
 $('#pb').onclick=()=>{const g=pgain();if(g<1||!confirm('¿Fundar dinastía? Ganarás '+g+' punto(s) de legado y reiniciarás monedas, edificios y mejoras.'+(s.ch?' Abandonas el desafío en curso.':'')+(s.chn?' Empezarás el desafío elegido.':'')))return;
- s.lg+=g;s.dy++;s.ch=s.chn;s.chn='';s.mx=null;s.mcd=0;s.or=[];s.cod=0;s.chr=0;s.c=s.h.ini?200*4**(s.h.ini-1):0;s.life=0;s.n=G.map(()=>0);s.up={};calc();theme();draw();save();toast('Nueva dinastía: +'+g+' legado'+(s.dy%ERLEN?'':' · '+eraN()))};
+ s.lg+=g;s.dy++;s.ch=s.chn;s.chn='';s.mx=null;s.mcd=0;s.or=[];s.cod=0;s.chr=0;s.buy=1;s.c=s.h.ini?200*4**(s.h.ini-1):0;s.life=0;s.n=G.map(()=>0);s.up={};calc();theme();draw();save();toast('Nueva dinastía: +'+g+' legado'+(s.dy%ERLEN?'':' · '+eraN()))};
 let saveTimer=0;
 function save(){s.t=Date.now();localStorage.setItem(KEY,JSON.stringify(s));const el=$('#save-state');if(el){el.textContent='Guardado ahora';clearTimeout(saveTimer);saveTimer=setTimeout(()=>{el.textContent='Guardado automáticamente'},2200)}}
 $('#sv').onclick=()=>{save();toast('Partida guardada')};
