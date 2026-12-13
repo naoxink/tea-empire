@@ -612,5 +612,6 @@ let last=performance.now();
 setInterval(()=>{const n=performance.now(),dt=Math.min((n-last)/1e3,5);last=n;s.pt+=dt;if(s.pt-s.ls>=60){s.ls=s.pt;s.hist.push(cache.cps);if(s.hist.length>120)s.hist.shift()}earn(cache.cps*dt*fm());if(s.n[7]>0)s.pu=Math.min(120,s.pu+dt*pur());orders(dt);if(n-lastAu>1500){lastAu=n;auto()}gold();mxChk();draw()},100);
 setInterval(save,15000);addEventListener('beforeunload',save);
 </script>
+<script src="dinastias.js"></script>
 </body>
 </html>
