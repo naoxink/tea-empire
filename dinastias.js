@@ -13,7 +13,7 @@ const hw=()=>s.n.slice(NT).some(x=>x>0);
 const MP=[
 {id:'cap',n:'Completa los 3 capítulos en 20 min',r:4,tl:20,ok:()=>s.chr>=3,p:()=>s.chr+'/3'},
 {id:'ped',n:'Entrega 12 pedidos',r:3,ok:b=>s.od-b.od>=12,p:b=>Math.min(12,s.od-b.od)+'/12'},
-{id:'oro',n:'Recoge 6 hojas doradas',r:3,ok:b=>s.gc-b.gc>=6,p:b=>Maxdrawth.min(6,s.gc-b.gc)+'/6'},
+{id:'oro',n:'Recoge 6 hojas doradas',r:3,ok:b=>s.gc-b.gc>=6,p:b=>Math.min(6,s.gc-b.gc)+'/6'},
 {id:'clk',n:'Haz 400 clics',r:2,ok:b=>s.cl-b.cl>=400,p:b=>Math.min(400,s.cl-b.cl)+'/400'},
 {id:'sin',n:'Llega a 1 T sin comprar teaware',r:5,fail:hw,ok:()=>s.life>=1e12,p:()=>f(s.life)+' / 1 T'},
 {id:'vel',n:'Acumula 1 Qa en 10 min',r:5,tl:10,ok:()=>s.life>=1e15,p:()=>f(s.life)+' / 1 Qa'}];
