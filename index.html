@@ -334,7 +334,7 @@ function build(id,k){const box=$(id);G.forEach((g,idx)=>{if(g.k!=k)return;const 
 build('#tl',0);build('#wl',1);
 const ups=$('#ups');UP.forEach((u,i)=>{const b=document.createElement('button');b.className='up';b.innerHTML=`<b>${u[1]}</b><span>${u[2]}</span><i>${f(u[3])}</i>`;b.onclick=()=>{if(!s.up[u[0]]&&s.c>=u[3]&&s.ch!='nu'){s.c-=u[3];s.up[u[0]]=1;calc();draw()}};u.b=b;ups.appendChild(b)});
 function buy(i){const g=G[i],k=amt(g),c=cost(g,k);if(s.c<c)return;if(g.k&&s.ch=='nw'){toast('Desafío: no puedes comprar teaware');return}s.c-=c;s.n[i]+=k;calc();draw()}
-const HR=[['ini','Capital familiar','Empiezas cada dinastía con más monedas (200, 800, 3,2 K…)',1,1,10],['cos','Proveedores fieles','−4 % al coste de los edificios por nivel',2,2,15],['sin','Tradición artesana','+0,5 % de sinergia té↔teaware por nivel',3,2,10],['off','Almacén eterno','+12 h de progreso offline por nivel',2,2,6],['aut','Administrador','Compra automática de edificios baratos (se activa y desactiva)',8,0,1]];
+const HR=[['ini','Capital familiar','Empiezas cada dinastía con más monedas (200, 800, 3,2 K…)',1,1,10],['cos','Proveedores fieles','−4 % al coste de los edificios por nivel',2,2,15],['sin','Tradición artesana','+0,5 % de sinergia té↔teaware por nivel',3,2,10],['off','Almacén eterno','+12 h de progreso offline por nivel',2,2,6],['aut','Administrador','Compra automática de edificios baratos (se activa y desactiva). Mejorable con sellos',8,0,1]];
 HR.forEach(h=>{const r=document.createElement('div');r.className='row';r.innerHTML='<span class="e">🏛️</span><div class="m"></div><button class="bt" data-h="'+h[0]+'"></button>';$('#hl').appendChild(r)});
 $('#hl').onclick=e=>{const b=e.target.closest('.bt');if(!b)return;const h=HR.find(x=>x[0]==b.dataset.h),L=s.h[h[0]]||0;
  if(h[0]=='aut'&&L){s.au=s.au?0:1;draw();return}
@@ -344,7 +344,9 @@ function drawH(){const av=s.lg-s.sp;$('#hn').textContent=av+' disponible'+(av==1
   r.children[1].innerHTML='<b>'+h[1]+(h[5]>1&&L?'<em>nv. '+L+'</em>':'')+'</b><small>'+h[2]+'</small>';
   const b=r.children[2];b.innerHTML=h[0]=='aut'&&L?(s.au?'Activado':'Desactivado')+'<small>Pulsa para cambiar</small>':mx?'Máximo':'Comprar<small>Coste '+c+' ◆</small>';b.classList.toggle('no',!(h[0]=='aut'&&L)&&(mx||av<c))})}
 let lastAu=0,bf=0,gdAt=Date.now()+90e3,gdEnd=0;
-function auto(){if(!s.au||!s.h.aut)return;for(let k=0;k<3;k++){let b=null;G.forEach((g,i)=>{if(!(s.n[i]>0||s.life>=g.b*.4)||(g.k&&(!s.fl.w||s.ch=='nw')))return;const c=cost(g,1);if(c>s.c*.25)return;const p=c/Math.max(g.u,1e-9);if(!b||p<b.p)b={i,c,p}});if(!b)return;s.c-=b.c;s.n[b.i]++;calc()}}
+function auto(){if(!s.au||!s.h.aut)return;const nv=(s.x&&s.x.nv)||{},fr=.25+.1*(nv.af||0),mx=3+2*(nv.ac||0);
+ if(nv.am&&s.fl.u&&s.ch!='nu')UP.forEach(u=>{if(!s.up[u[0]]&&u[0]!='fin'&&s.life>=u[3]*.5&&u[3]<=s.c*fr){s.c-=u[3];s.up[u[0]]=1;calc()}});
+ for(let k=0;k<mx;k++){let b=null;G.forEach((g,i)=>{if(!(s.n[i]>0||s.life>=g.b*.4)||(g.k&&(!s.fl.w||s.ch=='nw')))return;const c=cost(g,1);if(c>s.c*fr)return;const p=c/Math.max(g.u,1e-9);if(!b||p<b.p)b={i,c,p}});if(!b)return;s.c-=b.c;s.n[b.i]++;calc()}}
 function gold(){const now=Date.now(),e=$('#gd');
  if(!gdEnd&&s.fl.gold&&s.n[0]>0&&now>gdAt){gdEnd=now+13e3;e.style.left=(8+Math.random()*70)+'vw';e.style.top=(22+Math.random()*50)+'vh';e.hidden=false}
  else if(gdEnd&&now>gdEnd){gdEnd=0;s.gs=0;e.hidden=true;gdAt=now+(60+Math.random()*90)*1e3*gi()}
@@ -609,7 +611,7 @@ if(s.chr===1&&s.fl.orders&&!s.or.length)nextOr=Date.now();
 {const raw=(Date.now()-s.t)/1e3,cap=(12+12*(s.h.off||0)+ssum('o'))*3600,off=Math.min(raw,cap);if(off>60&&cache.cps>0){const g=cache.cps*off,p0=s.pu,ex=s.or.filter(o=>o.end<=Date.now()).length;earn(g);if(s.n[7]>0)s.pu=Math.min(120,s.pu+off*pur());welcome({off,raw,cap,g,pu:s.pu-p0,ex})}}
 s.or=s.or.filter(o=>o.end>Date.now());s.t=Date.now();rk=-1;draw();rk=RK.reduce((a,x,i)=>s.all>=x[0]?i:a,0);
 let last=performance.now();
-setInterval(()=>{const n=performance.now(),dt=Math.min((n-last)/1e3,5);last=n;s.pt+=dt;if(s.pt-s.ls>=60){s.ls=s.pt;s.hist.push(cache.cps);if(s.hist.length>120)s.hist.shift()}earn(cache.cps*dt*fm());if(s.n[7]>0)s.pu=Math.min(120,s.pu+dt*pur());orders(dt);if(n-lastAu>1500){lastAu=n;auto()}gold();mxChk();draw()},100);
+setInterval(()=>{const n=performance.now(),dt=Math.min((n-last)/1e3,5);last=n;s.pt+=dt;if(s.pt-s.ls>=60){s.ls=s.pt;s.hist.push(cache.cps);if(s.hist.length>120)s.hist.shift()}earn(cache.cps*dt*fm());if(s.n[7]>0)s.pu=Math.min(120,s.pu+dt*pur());orders(dt);if(n-lastAu>1500-200*((s.x&&s.x.nv&&s.x.nv.ar)||0)){lastAu=n;auto()}gold();mxChk();draw()},100);
 setInterval(save,15000);addEventListener('beforeunload',save);
 </script>
 <script src="dinastias.js"></script>

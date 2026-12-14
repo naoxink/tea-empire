@@ -13,13 +13,18 @@ const hw=()=>s.n.slice(NT).some(x=>x>0);
 const MP=[
 {id:'cap',n:'Completa los 3 capítulos en 20 min',r:4,tl:20,ok:()=>s.chr>=3,p:()=>s.chr+'/3'},
 {id:'ped',n:'Entrega 12 pedidos',r:3,ok:b=>s.od-b.od>=12,p:b=>Math.min(12,s.od-b.od)+'/12'},
-{id:'oro',n:'Recoge 6 hojas doradas',r:3,ok:b=>s.gc-b.gc>=6,p:b=>Math.min(6,s.gc-b.gc)+'/6'},
+{id:'oro',n:'Recoge 6 hojas doradas',r:3,ok:b=>s.gc-b.gc>=6,p:b=>Maxdrawth.min(6,s.gc-b.gc)+'/6'},
 {id:'clk',n:'Haz 400 clics',r:2,ok:b=>s.cl-b.cl>=400,p:b=>Math.min(400,s.cl-b.cl)+'/400'},
 {id:'sin',n:'Llega a 1 T sin comprar teaware',r:5,fail:hw,ok:()=>s.life>=1e12,p:()=>f(s.life)+' / 1 T'},
 {id:'vel',n:'Acumula 1 Qa en 10 min',r:5,tl:10,ok:()=>s.life>=1e15,p:()=>f(s.life)+' / 1 Qa'}];
-const TR=[['ing','Comercio global','Ingresos +8 % por nivel',3,1.5],['te','Plantaciones','Tés +12 % por nivel',3,1.5],['tw','Talleres','Teaware +12 % por nivel',3,1.5],['co','Manos expertas','Cosecha +20 % por nivel',2,1.5],['lg','Prestigio','+4 % de legado al fundar, por nivel',5,1.7],['se','Reputación','+10 % de sellos por meta, por nivel',5,1.7],['mt','Libro de metas','+1 meta por dinastía',25,4,2]];
+const TR=[['ing','Comercio global','Ingresos +8 % por nivel',3,1.5],['te','Plantaciones','Tés +12 % por nivel',3,1.5],['tw','Talleres','Teaware +12 % por nivel',3,1.5],['co','Manos expertas','Cosecha +20 % por nivel',2,1.5],['lg','Prestigio','+4 % de legado al fundar, por nivel',5,1.7],['se','Reputación','+10 % de sellos por meta, por nivel',5,1.7],['mt','Libro de metas','+1 meta por dinastía',25,4,2],
+['af','Fondos del administrador','Administrador: gasta hasta +10 % más de tus monedas por nivel (base 25 %)',4,1.6,5],
+['ac','Cuadrilla de gestores','Administrador: +2 compras por ciclo por nivel (base 3)',4,1.6,5],
+['ar','Ritmo del administrador','Administrador: ciclo −0,2 s por nivel (base 1,5 s)',5,1.6,5],
+['am','Contable','Administrador: también compra mejoras',15,4,1]];
 const trc=(t,nv)=>Math.ceil(t[3]*t[4]**nv);
-const xdef=()=>({se:0,nv:{ing:0,te:0,tw:0,co:0,lg:0,se:0,mt:0},lin:'',li:{r:0,a:0,m:0,y:0},dec:'',dst:0,mt:[],mb:{od:0,gc:0,cl:0},of:null});
+const AD=['af','ac','ar','am'];
+const xdef=()=>({se:0,nv:{ing:0,te:0,tw:0,co:0,lg:0,se:0,mt:0,af:0,ac:0,ar:0,am:0},lin:'',li:{r:0,a:0,m:0,y:0},dec:'',dst:0,mt:[],mb:{od:0,gc:0,cl:0},of:null});
 function xe(){const x=s.x&&typeof s.x==='object'?s.x:{},d=xdef();s.x=Object.assign(d,x);s.x.nv=Object.assign(xdef().nv,x.nv||{});s.x.li=Object.assign(xdef().li,x.li||{});if(!Array.isArray(s.x.mt))s.x.mt=[]}
 function xm(){const X=s.x,nv=X.nv,l=X.li,L=X.lin;let all=1+.08*nv.ing,t=1+.12*nv.te,w=1+.12*nv.tw,c=1+.2*nv.co;
  if(L=='r'){t*=1+.15*l.r;c*=1+.5*l.r}if(L=='a')w*=1+.2*l.a;if(L=='m')all*=1+.06*l.m;if(L=='y')all*=1+.03*l.y;
@@ -50,16 +55,16 @@ $('#xok').onclick=()=>{if(!(sL&&sD))return;$('#xm').hidden=true;
  else{apply();calc();draw();save();toast('Decreto «'+DC.find(d=>d.id==sD).n+'» activo')}};
 const pbOld=$('#pb').onclick;$('#pb').onclick=()=>{if(pgain()<1)return;openPick('found')};
 function xdraw(){const on=!!(s.lg||s.dy);box.hidden=!on;if(!on)return;xe();const X=s.x;
- const prog=X.mt.map(t=>{const m=MP.find(q=>q.id==t.id);return m&&!t.st?m.p(X.mb):''}).join(','),sig=[X.se,JSON.stringify(X.nv),X.lin,X.dec,JSON.stringify(X.mt),prog,Math.floor(el()),s.c>=0?Object.values(X.nv).map((v,i)=>s.x.se>=trc(TR[i],v)?1:0).join(''):''].join('|');
+ const prog=X.mt.map(t=>{const m=MP.find(q=>q.id==t.id);return m&&!t.st?m.p(X.mb):''}).join(','),sig=[X.se,JSON.stringify(X.nv),X.lin,X.dec,JSON.stringify(X.mt),prog,!!s.h.aut,Math.floor(el()),s.c>=0?Object.values(X.nv).map((v,i)=>s.x.se>=trc(TR[i],v)?1:0).join(''):''].join('|');
  if(sig===lsig)return;lsig=sig;
  const ln=LN.find(l=>l[0]==X.lin),d=DC.find(x=>x.id==X.dec),mins=Math.floor(el());
  let h='<h2>Linaje y metas <small>📜 '+f(X.se)+' sellos</small></h2><div class="xi">'+(ln?ln[1]+' <b>'+ln[2]+'</b> nv. '+X.li[ln[0]]+' · '+ln[3]:'Sin linaje')+'<small>'+(d?'Decreto <b>'+d.n+'</b>: '+d.d:'Sin decreto')+'</small></div>'+(X.lin?'':'<button class="xb" data-a="now">Elegir linaje y decreto ahora</button>')+'<p class="hint">Metas de esta dinastía · '+mins+' min</p>';
  h+=X.mt.length?X.mt.map(t=>{const m=MP.find(q=>q.id==t.id);if(!m)return'';const tl=m.tl&&!t.st?' · límite '+m.tl+' min':'';return'<div class="od"><div class="oh"><span>'+m.n+'</span><span>'+(t.st==1?'✓':t.st==2?'✗':m.p(X.mb))+'</span></div><small>'+(t.st==1?'Cumplida':t.st==2?'Fallida':'Recompensa: '+rw(m)+' sellos'+tl)+'</small></div>'}).join(''):'<p class="empty">Las metas empiezan con la próxima dinastía.</p>';
- h+='<p class="hint" style="margin-top:10px">Árbol de sellos (permanente)</p>'+TR.map(t=>{const nv=X.nv[t[0]],mx=t[5]&&nv>=t[5],c=trc(t,nv),ok=!mx&&X.se>=c;return'<div class="row"><span class="e">📜</span><div class="m"><b>'+t[1]+(nv?'<em>nv. '+nv+'</em>':'')+'</b><small>'+t[2]+'</small></div><button class="bt'+(ok?'':' no')+'" data-t="'+t[0]+'">'+(mx?'Máximo':'Mejorar<small>Coste '+c+' sellos</small>')+'</button></div>'}).join('');
+ h+='<p class="hint" style="margin-top:10px">Árbol de sellos (permanente)</p>'+TR.map(t=>{if(AD.includes(t[0])&&!s.h.aut)return'';const nv=X.nv[t[0]],mx=t[5]&&nv>=t[5],c=trc(t,nv),ok=!mx&&X.se>=c;return'<div class="row"><span class="e">📜</span><div class="m"><b>'+t[1]+(nv?'<em>nv. '+nv+'</em>':'')+'</b><small>'+t[2]+'</small></div><button class="bt'+(ok?'':' no')+'" data-t="'+t[0]+'">'+(mx?'Máximo':'Mejorar<small>Coste '+c+' sellos</small>')+'</button></div>'}).join('');
  box.innerHTML=h}
 box.onclick=e=>{const b=e.target.closest('button');if(!b)return;xe();const X=s.x;
  if(b.dataset.a=='now'){openPick('now');return}
- const t=TR.find(q=>q[0]==b.dataset.t);if(!t)return;const nv=X.nv[t[0]],c=trc(t,nv);if((t[5]&&nv>=t[5])||X.se<c)return;X.se-=c;X.nv[t[0]]++;lsig='';calc();draw();save()};
+ const t=TR.find(q=>q[0]==b.dataset.t);if(!t||(AD.includes(t[0])&&!s.h.aut))return;const nv=X.nv[t[0]],c=trc(t,nv);if((t[5]&&nv>=t[5])||X.se<c)return;X.se-=c;X.nv[t[0]]++;lsig='';calc();draw();save()};
 function xtick(){if(!(s.lg||s.dy))return;xe();const X=s.x;if(!X.dst)newMetas();const m0=el();let ch=0;
  X.mt.forEach(t=>{if(t.st)return;const m=MP.find(q=>q.id==t.id);if(!m)return;const late=m.tl&&m0>m.tl,fl=m.fail&&m.fail();
   if(!late&&!fl&&m.ok(X.mb)){t.st=1;const r=rw(m);X.se+=r;ch=1;toast('Meta cumplida: '+m.n+' · +'+r+' sellos')}
