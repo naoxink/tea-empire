@@ -32,13 +32,22 @@ const st=document.createElement('style');st.textContent=`
 #qmg{flex:none;border:1px solid var(--bd);background:none;border-radius:8px;padding:10px 12px;color:var(--mu)}
 @media(prefers-color-scheme:dark){#qmb:not(:disabled){color:#0e1614}}
 nav button.rdy::after{content:"";display:inline-block;width:7px;height:7px;margin-left:4px;border-radius:50%;background:var(--jd);vertical-align:middle}
+.fb{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.fb button{border:1px solid var(--bd);background:none;border-radius:999px;padding:5px 12px;color:var(--mu);font-size:13px}
+.fb button.on{border-color:var(--jd);background:var(--jd);color:#fff;font-weight:600}
+.fb small{color:var(--mu);font-size:12px}
+@media(prefers-color-scheme:dark){.fb button.on{color:#0e1614}}
+.dnw{margin-top:10px}
+.dn .dd{font-size:13px;padding:5px 0;border-top:1px solid var(--bd)}
+.dn .dd small{display:block;color:var(--mu);font-size:12px}
+@media(max-width:899px){.fb button{padding:9px 14px;font-size:14px}}
 @media(max-width:899px){nav{overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}}
 @media(min-width:900px){#mxw{max-width:720px}}
 `;document.head.appendChild(st);
 
 // ---------- secciones plegables ----------
 const UIK='imperioTeUI';let UI={};try{UI=JSON.parse(localStorage.getItem(UIK))||{}}catch(e){}
-const DEF={sv:1,chw:1,xw:1,ach:1,tw:1};            // plegadas por defecto
+const DEF={sv:1,chw:1,xw:1,ach:1,tw:1,cdone:1,hdone:1};            // plegadas por defecto
 const isC=n=>n in UI?!!UI[n]:!!DEF[n];
 const arm=(el,n)=>{const h=el&&el.firstElementChild;if(h&&h.tagName==='H2'){h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded',!isC(n))}};
 const cz=(el,n)=>{if(!el)return;el.classList.add('cz');el.dataset.cz=n;el.classList.toggle('closed',isC(n));arm(el,n)};
@@ -93,6 +102,39 @@ SG.forEach((g,gi)=>{const d=document.createElement('div'),h=document.createEleme
  g[1].forEach(x=>{const a=document.createElement('span'),b=document.createElement('b');a.textContent=x[0];grid.append(a,b);SV.push([x[1],b])});
  d.append(h,grid);host.appendChild(d);cz(d,'st'+gi)});
 
+// ---------- Compras: Tés + Teaware en una sola pestaña ----------
+const nvT=$('nav [data-t=t]'),nvW=$('nav [data-t=w]');
+cz($('#t'),'t');cz($('#w'),'w');
+nvT.dataset.t='t w';nvT.innerHTML='Compras<span class="nav-badge"></span>';
+nvW.remove();   // el original sigue referenciado por index.html, pero ya no se ve
+nvT.addEventListener('click',()=>{if(s.fl.w)s.guideVisited.ware=1});
+
+// ---------- Compras: filtro «solo asequibles» ----------
+const saveUI=()=>{try{localStorage.setItem(UIK,JSON.stringify(UI))}catch(x){}};
+const fbs=[];
+[['#tl'],['#wl']].forEach(([list])=>{const bar=document.createElement('div');bar.className='fb';bar.innerHTML='<button type="button" aria-pressed="false">Solo asequibles</button><small></small>';
+ $(list).before(bar);const o={btn:bar.firstChild,sm:bar.lastChild};o.btn.onclick=()=>{UI.flt=!UI.flt;saveUI();draw()};fbs.push(o)});
+function filt(){const on=!!UI.flt,cnt=[0,0],tot=[0,0];
+ fbs.forEach(b=>{b.btn.classList.toggle('on',on);b.btn.setAttribute('aria-pressed',on)});
+ G.forEach(g=>{const r=g.r;if(!r)return;const teaser=r.classList.contains('lk');
+  if(!r.hidden&&!teaser){tot[g.k]++;
+   if(on){const c=cost(g,amt(g));if(c<=s.c||(cache.cps>0&&(c-s.c)/cache.cps<=30)){cnt[g.k]++}else r.hidden=true}else cnt[g.k]++}
+  else if(on&&teaser)r.hidden=true});
+ fbs.forEach((b,k)=>{const t=on?(tot[k]&&!cnt[k]?'Nada asequible por ahora':'Ahora o en menos de 30 s · '+cnt[k]+' de '+tot[k]):'';if(b.sm.textContent!==t)b.sm.textContent=t})}
+
+// ---------- Completadas: ceremonias y Herencia al máximo ----------
+function doneBox(host,name){const d=document.createElement('div'),h=document.createElement('h2'),l=document.createElement('div');
+ h.innerHTML='Completadas <small></small>';l.className='dn';d.className='dnw';d.hidden=true;d.append(h,l);host.appendChild(d);cz(d,name);return{d,l,sm:h.querySelector('small'),sig:''}}
+const cdone=doneBox($('#cew'),'cdone'),hdone=doneBox($('#hr'),'hdone');
+const setDone=(b,n,tot,html)=>{b.d.hidden=!n;if(html!==b.sig){b.sig=html;b.l.innerHTML=html}const t=n+'/'+tot;if(b.sm.textContent!==t)b.sm.textContent=t};
+function done(){
+ {const kids=$('#clist').children;let n=0,html='';
+  SETS.forEach((x,i)=>{const dn=sLv(x)>=3;if(kids[i])kids[i].hidden=dn;if(dn){n++;html+='<div class="dd"><b>'+TEA[x[1]][0]+WARE[x[2]][0]+' '+x[0]+'</b><small>'+sdesc(x)+' · nivel 3</small></div>'}});
+  setDone(cdone,n,SETS.length,html)}
+ {const kids=$('#hl').children;let n=0,html='';
+  HR.forEach((h,i)=>{const L=s.h[h[0]]||0,mx=h[0]!='aut'&&L>=h[5];if(kids[i])kids[i].hidden=mx;if(mx){n++;html+='<div class="dd"><b>'+h[1]+'</b><small>Nivel máximo ('+L+')</small></div>'}});
+  setDone(hdone,n,HR.filter(h=>h[0]!='aut').length,html)}}
+
 // ---------- actualización en cada ciclo de dibujo ----------
 const nvU=$('nav [data-t=u]'),nvC=$('nav [data-t=c]'),xw=$('#xw');let lastSt=0;
 const dot=(b,on)=>{if(b)b.classList.toggle('rdy',!!on)};
@@ -110,8 +152,11 @@ function ui(){
  // mejoras agrupadas
  const nu=Object.keys(s.up).length+'/'+UP.length;if($('#upn').textContent!==nu)$('#upn').textContent=nu;
  CATS.forEach(c=>{labs[c[0]].hidden=!UP.some(u=>u[4]==c[0]&&!u.b.hidden)});
+ filt();done();
  // el título de «Linaje y metas» se vuelve a pintar: mantenerlo accesible
  if(xw.firstElementChild&&xw.firstElementChild.tagName==='H2'&&!xw.firstElementChild.hasAttribute('tabindex'))arm(xw,'xw');
+ // aviso de «Nuevo: Teaware» en la pestaña Compras
+ nvT.classList.toggle('has-badge',!!s.fl.w&&s.ch!='nw'&&!s.guideVisited.ware&&!s.guideSeen.ware);
  // puntos en las pestañas
  const pg=document.querySelector('.pg'),dyOk=pg&&!pg.hidden&&(pgain()>=1||s.lg>s.sp);
  dot(nvU,(s.fl.u&&s.ch!='nu'&&UP.some(u=>!s.up[u[0]]&&s.life>=u[3]*.5&&s.c>=u[3]))||dyOk);
