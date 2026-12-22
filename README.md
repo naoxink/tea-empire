@@ -1,48 +1,58 @@
 # 🍵 Imperio del Té
 
-Juego incremental infinito sobre el té. Empiezas recolectando hojas a mano y acabas siendo el mayor proveedor de té y teaware del mundo (y más allá).
+Juego incremental sobre el té y el teaware. Empiezas recogiendo hojas y acabas siendo el mayor proveedor del mundo. Funciona en el navegador, también en móvil, y guarda tu partida solo.
 
-Un único archivo (`index.html`) con HTML, CSS y JS, sin dependencias ni build.
+## Primeros pasos
 
-> Generado con ayuda de IA: Claude + Copilot
+1. En **Cosecha**, toca para recoger hojas. Cada toque da monedas.
+2. En **Compras**, contrata recolectores y compra tés. Producen monedas solos, también mientras no estás (con un límite de horas).
+3. El selector ×1, ×10, ×100, Hito y Máx cambia cuántas unidades compras de golpe. Hito compra hasta la siguiente duplicación de producción.
+4. Según avances se desbloquean el teaware, las mejoras, las ceremonias, los pedidos y las mezclas.
 
-## Cómo se juega
+## Las pestañas
 
-1. **Recolecta hojas** con clic o con la barra espaciadora: cada clic suma monedas.
-2. **Contrata recolectores** y compra **tés**: producen monedas solos.
-3. **Teaware** (barro, porcelana, cristal…): produce por sí mismo y potencia al té de su mismo nivel.
-4. **Mejoras**: compras únicas que multiplican tu producción.
-5. **Dinastía**: reinicio con bonus permanente (+3 % de ingresos por punto de legado, y puntos para gastar en Herencia; se necesita 1 T acumulado).
+- **Cosecha:** recolección, pedidos y mezcla rápida.
+- **Compras:** tés y materiales de teaware.
+- **Mezclas** (antes Ceremonias): taller de mezclas y ceremonias.
+- **Mejoras:** mejoras, dinastía, desafíos y Herencia.
+- **Progreso:** ruta, estadísticas, logros, reliquias y títulos.
+- **Cielo:** aparece con tu primera Ascensión.
 
-La línea de objetivo bajo la cabecera te indica el siguiente paso. En móvil, la pestaña Cosecha incluye "Siguiente compra" para no tener que cambiar de pestaña.
+## Hojas doradas, pedidos y mezclas
 
-## Contenido
+- Las **hojas doradas** aparecen un momento. Tócalas rápido: dan monedas o un frenesí ×7, y a veces una reliquia.
+- Los **pedidos** piden producir cierta cantidad de un té o teaware en un tiempo límite. Dan monedas o un frenesí.
+- Las **ceremonias** se activan al reunir 10, 40 y 100 unidades de un té y de su teaware pareja. Cada nivel da un bonus.
+- Las **mezclas** combinan un té y un teaware durante 10 minutos, con ventajas y a veces desventajas.
 
-- **12 niveles de té**: recolector, blanco, verde, matcha, amarillo, oolong, negro y pu-erh, más cuatro inventados (lunar, de nebulosa, del tiempo y primordial).
-- **12 materiales de teaware**: bambú, arcilla Yixing, porcelana, cristal, hierro fundido, plata y jade, más cinco inventados (cristal de aurora, aleación de meteorito, cerámica de antimateria, porcelana temporal y cerámica de materia oscura).
-- **16 mejoras**, **36 logros** (+2 % de ingresos cada uno) y **13 rangos** (+5 % cada uno), hasta "Entidad cósmica del té".
-- **Ceremonias y mezclas**: 13 sets que combinan un té con su teaware pareja (matcha + cristal, pu-erh + arcilla…). Cada uno tiene 3 niveles (10, 40 y 100 unidades de cada) y un bonus propio: cosecha, producción, ingresos globales, costes, hojas doradas, frenesí u offline.
-- **Estadísticas**: tiempo jugado, hojas doradas, mejor racha, ingresos máximos y un gráfico de ingresos por segundo.
-- **Pedidos de clientes**: encargos con tiempo límite ("entrega X de té blanco en 3 minutos") que se cumplen produciendo esa cantidad; dan monedas o un frenesí. En el capítulo 2, los tres primeros pedidos tienen más tiempo y llegan más rápido para enseñar la mecánica.
-- **Compra por hitos**: el selector tiene la opción "Hito", que compra justo hasta la siguiente duplicación (25, 50, 100… unidades).
-- **Ruta de tres capítulos**: cada dinastía avanza por Fundamentos, Casa de té y Gran obra. La ruta muestra el progreso, la recompensa activa y la siguiente meta.
-- **Guía contextual y usabilidad**: una tarjeta muestra el siguiente paso, navega a la mecánica correspondiente y avanza al completar la acción. Los desbloqueos se presentan de uno en uno, las pestañas reciben indicadores en móvil y el guardado confirma su estado.
-- **Herencia**: gasta tus puntos de legado en mejoras permanentes (capital inicial, descuento de costes, sinergia, progreso offline y compra automática).
-- **Hojas doradas**: aparecen cada pocos minutos; púlsalas para un frenesí ×7 o un pico de monedas.
-- Hitos de ×2 al llegar a 25, 50, 100… unidades de cada edificio.
-- Progreso offline (hasta 12 h), autoguardado y exportar/importar partida.
-- Interfaz responsive con tema claro/oscuro automático y soporte de safe areas de iOS.
+## La ruta
 
-## Guardado
+Cada dinastía tiene tres capítulos: Fundamentos, Casa de té y Gran obra. Cada uno da una ventaja al completarlo.
 
-La partida se guarda en `localStorage` con la clave `imperioTe3`, de forma automática cada 15 segundos y al cerrar la pestaña. Desde la pestaña Cosecha puedes guardar, exportar, importar o borrar la partida.
+## Dinastías y legado
 
-## Ajustar el equilibrio
+Al acumular 1 T en una partida puedes **fundar una dinastía**. Reinicias monedas, edificios y mejoras, pero ganas **legado**.
 
-Todo está al principio del `<script>`:
+- El legado multiplica tus ingresos para siempre.
+- También se gasta en **Herencia**, con mejoras permanentes.
+- Cada dinastía cambia un detalle visual, y cada 5 empieza una nueva **era**.
+- Puedes elegir un linaje y un decreto, y cumplir metas para ganar sellos.
 
-- `G`: costes base (`b`) y producción base (`v`) de tés y teaware.
-- `UP`: mejoras (coste y multiplicador).
-- `RK`: rangos y umbrales.
-- `A`: logros y sus condiciones.
-- El crecimiento de coste por unidad es `1.15` (funciones `cost` y `amt`).
+## Ascensión y Casa de té celestial
+
+Con la **Gran Obra del Té** puedes **ascender**. Reinicias monedas, edificios y mejoras, pero conservas el legado y la Herencia.
+
+- Cada estrella da +50 % de ingresos.
+- La primera quita el reposo de las mezclas, la segunda trae más hojas doradas y la tercera triplica los ingresos.
+- La Gran Obra cuesta más tras cada Ascensión.
+- La primera estrella abre la **Casa de té celestial**: envíos de 1, 4 o 10 horas que traen esencia para mejoras y, con suerte, tés celestiales.
+
+## Consejos
+
+- Si no sabes qué hacer, mira la línea de objetivo bajo la cabecera.
+- Usa los frenesíes para acumular y luego comprar en grande.
+- Exporta tu partida de vez en cuando.
+
+## Para desarrolladores
+
+HTML, CSS y JavaScript sin dependencias ni build. Para jugar en local, abre `index.html` en el navegador.
