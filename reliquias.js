@@ -29,7 +29,7 @@ A.push(['rl1','Primer hallazgo','Consigue una reliquia',()=>have()>=1],['rl2','V
 ['dy1','Dinastía X','Funda 10 dinastías',()=>s.dy>=10],['dy2','Estirpe eterna','Funda 25 dinastías',()=>s.dy>=25],
 ['nc','Manos quietas','Llega a 1 T en una dinastía sin hacer ningún clic',()=>!!(s.x&&s.x.dst&&s.x.mb&&s.dy>0&&s.life>=1e12&&s.cl===s.x.mb.cl)],
 ['ar','Arboricultor','Suma 20 niveles en el árbol de sellos',()=>nvs()>=20],['mx','Maratón del té','Juega 10 horas',()=>s.pt>=36000],['gd','Cazador de hojas','Recoge 500 hojas doradas',()=>s.gc>=500],['pd','Proveedor oficial','Entrega 500 pedidos',()=>s.od>=500]);
-TI.push({id:'rl',e:'🏺',n:'Guardián de reliquias',ok:()=>!!s.ach.rl3,rq:'Consigue las 12 reliquias'},{id:'nc',e:'🤫',n:'Maestro sin manos',ok:()=>!!s.ach.nc,rq:'Logro oculto'},{id:'dy2',e:'♾️',n:'Estirpe eterna',ok:()=>!!s.ach.dy2,rq:'Funda 25 dinastías'},{id:'mx',e:'⌛',n:'Maratoniano del té',ok:()=>!!s.ach.mx,rq:'Juega 10 horas'},{id:'ar',e:'🌳',n:'Arboricultor',ok:()=>!!s.ach.ar,rq:'Logro oculto'});
+TI.push({id:'rl',e:'🏺',n:'Guardián de reliquias',ok:()=>!!s.ach.rl3,rq:'Consigue las 12 reliquias'},{id:'nc',e:'🤫',n:'Maestro sin manos',ok:()=>!!s.ach.nc,rq:'Logro oculto'},{id:'dy2',e:'♾️',n:'Estirpe eterna',ok:()=>!!s.ach.dy2,rq:'Funda 25 dinastías'},{id:'mx2',e:'⌛',n:'Maratoniano del té',ok:()=>!!s.ach.mx,rq:'Juega 10 horas'},{id:'ar',e:'🌳',n:'Arboricultor',ok:()=>!!s.ach.ar,rq:'Logro oculto'});
 const da=drawA;drawA=function(){da();[...$('#alist').children].forEach((d,i)=>{const a=A[i];if(a&&HID.includes(a[0])&&!s.ach[a[0]]){d.children[0].textContent='🔒';d.children[1].innerHTML='<b>???</b><small>Logro oculto</small>'}})};
 lastA=-1;lastTi='';calc();draw();
 })();
