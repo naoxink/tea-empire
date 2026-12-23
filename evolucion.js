@@ -123,6 +123,52 @@ function scene(L,t){
   if(k===3)x.arc(a,b,1.5+i%3*.6,0,7);else if(k===1)x.arc(a,b,1.6,0,7);else x.ellipse(a,b,4.5,2.2,t+i,0,7);x.fill()}
 }
 
+// ---------- imagen para compartir: se adorna según la etapa ----------
+card=function(){
+ const L=shown(),ti=curTi(),W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const k=c.getContext('2d');
+ const sf='Georgia,"Iowan Old Style",serif',ss='system-ui,-apple-system,"Segoe UI",sans-serif';
+ const ac=['#a9b8a0','#8fcf8a','#e0a070','#ff9d6e','#6fe0bc','#f0c55a','#c9b0ff','#f7d77a'][L];
+ const grad=(cols,y0,y1,x1=0)=>{const g=k.createLinearGradient(0,y0,x1,y1);cols.forEach((q,i)=>g.addColorStop(i/(cols.length-1),q));return g};
+ const txt=(s2,a,b,font,col)=>{k.font=font;k.fillStyle=col;k.fillText(s2,a,b)};
+ const dot=(a,b,r,col)=>{k.fillStyle=col;k.beginPath();k.arc(a,b,r,0,7);k.fill()};
+ const frame=(m,r,w,col)=>{k.strokeStyle=col;k.lineWidth=w;rr(k,m,m,W-2*m,H-2*m,r);k.stroke()};
+ const gold=grad(['#9a6d14','#ffe9a0','#b8861f','#ffe9a0','#9a6d14'],0,H,W),aurora=grad(['#5fe0c0','#a98bff','#f0c55a','#ff9ac1','#5fe0c0'],0,H,W);
+ const BG=[['#1c201c','#262b25'],['#0f1d16','#1d3526'],['#21140f','#3a241a'],['#1d1024','#47222a'],['#06201c','#10443a'],['#1f0c0c','#4a1c14'],['#0c0a26','#2e1d56'],['#070720','#2a1150','#0c3a48']];
+ k.fillStyle=grad(BG[L],0,H);k.fillRect(0,0,W,H);
+ if(L>=6)for(let i=0;i<150;i++){k.globalAlpha=.25+i%5*.15;dot(i*373%W,i*211%H,1+i%3*.7,'#fff')}
+ k.globalAlpha=1;
+ // marco
+ if(L<2)frame(40,L?36:8,3,ac);
+ else if(L<4){frame(30,30,12,'#7a3f2a');frame(48,20,3,ac)}
+ else if(L==4){frame(30,34,10,'#2c8a6e');frame(48,24,2,'#a8f0d8')}
+ else{const col=L>=7?aurora:L==6?'#c9b0ff':gold;k.save();if(L>=6){k.shadowColor=L>=7?'#a98bff':'#c9b0ff';k.shadowBlur=30}frame(28,38,12,col);k.restore();frame(48,26,3,gold)}
+ k.textAlign='center';k.textBaseline='alphabetic';
+ txt('IMPERIO DEL TÉ',W/2,111,'600 36px '+ss,L>=5?gold:ac);
+ // tu paisaje, redibujado a más resolución
+ cv.width=960;cv.height=480;x.setTransform(1.6,0,0,1.6,0,0);scene(L,performance.now()/1e3);
+ k.save();rr(k,60,140,960,480,L?28:8);k.clip();k.drawImage(cv,60,140);k.restore();
+ cv.width=600;cv.height=300;scene(L,performance.now()/1e3);
+ k.strokeStyle=L>=5?gold:ac;k.lineWidth=L>=3?6:3;rr(k,60,140,960,480,L?28:8);k.stroke();
+ // faroles colgantes y adornos de esquina
+ if(L>=3)[105,975].forEach(a=>{k.fillStyle=ac;k.fillRect(a-2,50,4,60);k.save();k.shadowColor='#ffb347';k.shadowBlur=30;dot(a,135,28,'#d9482f');k.restore();k.fillStyle='#f0c55a';k.fillRect(a-16,108,32,6);k.fillRect(a-16,157,32,6);k.fillRect(a-2,163,4,26)});
+ if(L>=1){k.font=(L>=4?54:42)+'px '+ss;const e=['','🌿','🍃','🏮','🐉','👑','✨','💫'][L];[[92,1268],[988,1268]].forEach(q=>k.fillText(e,q[0],q[1]))}
+ // emblema del título
+ if(L>=5){k.save();k.translate(W/2,630);k.fillStyle=L>=7?'#f7d77a55':'#f0c55a33';for(let i=0;i<20;i++){k.rotate(Math.PI/10);k.beginPath();k.moveTo(-9,0);k.lineTo(0,i%2?-135:-175);k.lineTo(9,0);k.fill()}k.restore()}
+ dot(W/2,630,86,BG[L][0]);k.strokeStyle=L>=7?aurora:L>=5?gold:ac;k.lineWidth=L>=2?8:3;k.beginPath();k.arc(W/2,630,86,0,7);k.stroke();
+ k.textBaseline='middle';txt(ti.e,W/2,636,'92px '+ss,'#fff');k.textBaseline='alphabetic';
+ let fs=72;do{k.font='700 '+fs+'px '+sf;fs-=4}while(k.measureText(ti.n).width>930&&fs>36);
+ k.fillStyle=L>=5?gold:'#f1f5f2';k.fillText(ti.n,W/2,796);
+ txt(E[L][0]+' · etapa '+(L+1)+'/'+E.length,W/2,846,'italic 34px '+sf,ac);
+ txt((s.dy?'Dinastía '+ROM(s.dy+1)+' · '+eraN():'Primera dinastía')+(s.as?' · '+'★'.repeat(Math.min(s.as,5)):''),W/2,892,'600 30px '+ss,'#e9e4d4');
+ const rl=Object.values(s.rl||{}).filter(v=>v>0).length,mo=Object.values(s.mo||{}).filter(v=>v===1).length;
+ [['Monedas totales',f(s.all)],['Máx. ingresos',f(Math.max(s.pk,cache.cps))+'/s'],['Tiempo jugado',fmtT(s.pt)],['Logros',Object.keys(s.ach).length+'/'+A.length],['Ceremonias',SETS.reduce((a,y)=>a+sLv(y),0)+'/'+SETS.length*3],['Mezclas',Object.keys(s.mk).length+'/'+TEA.length*WARE.length],['Reliquias',rl+'/12'],['Monumentos',mo+'/5'],['Tés celestiales',Object.keys((s.cel&&s.cel.col)||{}).length+'/6']].forEach((q,i)=>{
+  const a=70+i%3*320,b=920+Math.floor(i/3)*102;k.fillStyle='#ffffff0f';rr(k,a,b,300,90,L?18:4);k.fill();
+  if(L>=4){k.strokeStyle=L>=5?'#f0c55a88':'#6fe0bc66';k.lineWidth=2;k.stroke()}
+  txt(q[1],a+150,b+45,'700 36px '+sf,'#fff');txt(q[0],a+150,b+74,'22px '+ss,'#b9c4be')});
+ txt(new Date().toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'}),W/2,1250,'24px '+ss,'#b9c4be');
+ if(location.protocol.startsWith('http'))txt(location.host+location.pathname.replace(/index\.html$/,''),W/2,1283,'24px '+ss,ac);
+ return c};
+
 // ---------- estado ----------
 let sig='',applied=-1,last=-1;
 const sl=document.createElement('p');sl.className='hint';box.appendChild(sl);
