@@ -608,7 +608,7 @@ $('#tsh').onclick=async()=>{
 const nvb={w:$('nav [data-t=w]'),u:$('nav [data-t=u]'),c:$('nav [data-t=c]')};
 calc();theme();
 if(s.chr===1&&s.fl.orders&&!s.or.length)nextOr=Date.now();
-{const raw=(Date.now()-s.t)/1e3,cap=(12+12*(s.h.off||0)+ssum('o'))*3600,off=Math.min(raw,cap);if(off>60&&cache.cps>0){const g=cache.cps*off,p0=s.pu,ex=s.or.filter(o=>o.end<=Date.now()).length;earn(g);if(s.n[7]>0)s.pu=Math.min(120,s.pu+off*pur());welcome({off,raw,cap,g,pu:s.pu-p0,ex})}}
+const T0=s.t,EX=s.or.filter(o=>o.end<=Date.now()).length;
 s.or=s.or.filter(o=>o.end>Date.now());s.t=Date.now();rk=-1;draw();rk=RK.reduce((a,x,i)=>s.all>=x[0]?i:a,0);
 let last=performance.now();
 setInterval(()=>{const n=performance.now(),dt=Math.min((n-last)/1e3,5);last=n;s.pt+=dt;if(s.pt-s.ls>=60){s.ls=s.pt;s.hist.push(cache.cps);if(s.hist.length>120)s.hist.shift()}earn(cache.cps*dt*fm());if(s.n[7]>0)s.pu=Math.min(120,s.pu+dt*pur());orders(dt);if(n-lastAu>1500-200*((s.x&&s.x.nv&&s.x.nv.ar)||0)){lastAu=n;auto()}gold();mxChk();draw()},100);
@@ -617,6 +617,7 @@ setInterval(save,15000);addEventListener('beforeunload',save);
 <script src="dinastias.js"></script>
 <script src="reliquias.js"></script>
 <script src="interfaz.js"></script>
+<script src="monumentos.js"></script>
 <script src="ajustes.js"></script>
 <script src="celestial.js"></script>
 </body>
