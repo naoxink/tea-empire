@@ -44,39 +44,60 @@ function ordenes(){const now=Date.now();G0().sh.slice().forEach(q=>{if(!q.modo||
  q.k=now})}
 
 const css=document.createElement('style');css.textContent=`
-#gx{border-color:#c9a0ff;grid-column:1/-1}
-#gx h3{font:600 14px var(--sf);margin:16px 0 4px}
-#gx select{font:inherit;font-size:16px;color:var(--ink);background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:8px;width:100%;margin-top:6px}
-#gx .bd{height:10px;background:var(--no);border-radius:5px;overflow:hidden;margin:4px 0}#gx .bd i{display:block;height:100%;background:#9a6ee0}
-#gxT{width:100%;margin-top:12px;border:1px solid var(--bd);background:var(--no);border-radius:8px;padding:10px;text-align:left}
+#gx{grid-column:1/-1}
+#gx h3{font:600 15px var(--sf);margin:18px 0 6px}
+#gx .paso{background:var(--no);border-left:3px solid var(--am);border-radius:8px;padding:10px;font-weight:600}
+#gx .c{border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:8px}
+#gx .c.ok,#gx .c.ab{border-color:var(--jd);box-shadow:0 0 0 1px var(--jd)}
+#gx .c small{display:block;color:var(--mu);font-size:13px}
+#gx .cab{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:0;text-align:left}
+#gx label{display:block;margin-top:10px;font-size:13px;font-weight:600}
+#gx select{font:inherit;font-size:16px;color:var(--ink);background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:8px;width:100%}
+#gx .go{width:100%;margin-top:10px;padding:12px;border:1px solid var(--jd);background:var(--jd);color:var(--cd);border-radius:8px;font-weight:700}
+#gx .go:disabled{background:none;color:var(--mu);border-color:var(--bd)}
+#gx .lk,#gxT{width:100%;margin-top:10px;border:1px solid var(--bd);background:none;border-radius:8px;padding:10px;text-align:left}
+#gx details{margin-top:12px;font-size:13px}#gx summary{font-weight:600;cursor:pointer}
 @media(min-width:900px){main>#gx{grid-column:2/-1}#gxT{display:none}}`;
 document.head.appendChild(css);
 const sec=document.createElement('section');sec.className='p';sec.id='gx';sec.hidden=true;
-sec.innerHTML='<h2>Galaxia <small id="gxE"></small></h2><div id="gxB"></div><button type="button" id="gxT"></button>';
+sec.innerHTML='<h2>Galaxia <small id="gxE"></small></h2><div id="gxB"></div><details><summary>Cómo funciona</summary><p>Tu bodega se llena sola de cajas. Envías cajas a un planeta, la nave viaja y al vender ganas esencia ✨.</p><p>Ganas más si llevas lo que le gusta al planeta y si vendes con el precio alto. Cada venta mejora tu reputación allí y abre planetas nuevos.</p></details><button type="button" class="lk" id="gxC">✨ Gastar esencia en mejoras</button><button type="button" id="gxT"></button>';
 $('main').prepend(sec);
 const cuerpo=sec.querySelector('#gxB'),tierra=sec.querySelector('#gxT');
-let html='';
+const ABRE=[0,0,2,5,10]; // ventas necesarias para abrir cada planeta
+const ventas=()=>Object.entries(G0().rep).reduce((a,[p,r])=>a+Math.ceil(r/(PL[p][2]<=5?2:1)),0);
+let html='',abierto=-1;
 const opts=(a,sel)=>a.map(o=>'<option value="'+o[0]+'"'+(o[0]===sel?' selected':'')+'>'+o[1]+'</option>').join('');
-const fila=(e,t,d,attr,label,off)=>'<div class="row"><span class="e">'+e+'</span><div class="m"><b>'+t+'</b><small>'+d+'</small></div><button class="bt'+(off?' no':'')+'" '+attr+'>'+label+'</button></div>';
+const dur=m=>m<60?m+' min':m/60+' h';
+const nivelP=(v,t2)=>(v>=1.25?'Precio alto':v<=.75?'Precio bajo':'Precio normal')+' ('+xp(v)+(t2?', subiendo':', bajando')+')';
 
 function pinta(){if(!s.as)return;const g=G0(),now=Date.now();bodega();
  $('#gxE').textContent='✨ '+f((s.cel&&s.cel.es)||0)+' esencia';
- const t='🌍 La Tierra produce '+f(cache.cps)+'/s. Abrir la cosecha';if(tierra.textContent!==t)tierra.textContent=t;
+ const t='🌍 Ir a la Tierra ('+f(cache.cps)+'/s)';if(tierra.textContent!==t)tierra.textContent=t;
  if(sec.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')return;
- let h='<b>Bodega: '+Math.floor(g.b)+' de '+CAP+' cajas</b><div class="bd"><i style="width:'+Math.floor(g.b/CAP*100)+'%"></i></div>';
- h+='<h3>En ruta: '+g.sh.length+' de '+huecos()+'</h3>';
+ const libre=g.sh.length<huecos(),listas=g.sh.filter(q=>now>=q.fin).length,n=ventas();
+ let h='<div class="paso">'+(listas?'Tienes una venta lista: pulsa «Vender».':!libre?'Todas tus naves están viajando. Vuelve cuando lleguen.':abierto<0?'Toca un planeta para enviarle una nave.':'Elige la carga y pulsa «Enviar».')+'</div>';
+ h+='<h3>Tus naves ('+g.sh.length+' de '+huecos()+' ocupadas)</h3>';
  g.sh.forEach((q,i)=>{const P=PL[q.p],ya=now>=q.fin,v=precio(q.p,now);
-  h+=fila(P[0],P[1],(ya?'En órbita':'Llega en '+tiempo(q.fin-now))+'. Precio '+xp(v)+'. '+MODO.find(m=>m[0]===q.modo)[1],'data-v="'+i+'"',ya?'Vender<small>+'+paga(q,v)+' ✨</small>':'En viaje',!ya)});
- if(!g.sh.length)h+='<p class="hint">Todas las naves están en el puerto. Elige carga y destino.</p>';
- h+='<h3>Preparar envío</h3><select data-s="te" aria-label="Té">'+opts(tes().map(i=>[i,TEA[i][0]+' '+TEA[i][1]]),g.te)+'</select><select data-s="wa" aria-label="Teaware">'+opts(wares().map(j=>[j,WARE[j][0]+' '+WARE[j][1]]),g.wa)+'</select><select data-s="modo" aria-label="Venta">'+opts(MODO,g.modo)+'</select>';
- PL.forEach((P,p)=>{const v=precio(p,now),sube=precio(p,now+3e4)>v;
-  h+=fila(P[0],P[1]+(nivel(p)?'<em>rep. '+nivel(p)+'</em>':''),(P[2]<60?P[2]+' min':P[2]/60+' h')+', '+P[3]+' cajas. Precio '+xp(v)+(sube?' ▲':' ▼')+'<span>Le gusta: '+TEA[P[4]][1]+' y '+WARE[P[5]][1]+'</span>','data-p="'+p+'"','Enviar<small>≈ '+paga({p,te:g.te,wa:g.wa,n:P[3]},v)+' ✨</small>',g.b<P[3]||g.sh.length>=huecos())});
+  h+='<div class="c'+(ya?' ok':'')+'"><b>'+P[0]+' '+P[1]+'</b><small>'+(ya?nivelP(v,precio(q.p,now+3e4)>v):'Llega en '+tiempo(q.fin-now))+'</small><small>'+(q.modo?q.modo===1?'Se venderá sola al llegar':'Se venderá sola cuando el precio llegue a '+xp(q.modo):'La vendes tú cuando quieras')+'</small>'+(ya?'<button class="go" data-v="'+i+'">Vender por '+paga(q,v)+' ✨</button>':'')+'</div>'});
+ if(!g.sh.length)h+='<small>Ninguna en viaje.</small>';
+ h+='<h3>Planetas</h3><p class="hint">Cajas en bodega: '+Math.floor(g.b)+' (llega 1 cada 10 s)</p>';
+ PL.forEach((P,p)=>{if(n<ABRE[p]){if(p===0||n>=ABRE[p-1])h+='<div class="c"><b>🔒 Planeta por descubrir</b><small>Te faltan '+(ABRE[p]-n)+' ventas.</small></div>';return}
+  const v=precio(p,now),ab=abierto===p;
+  h+='<div class="c'+(ab?' ab':'')+'"><button class="cab" data-p="'+p+'" aria-expanded="'+ab+'"><span class="e">'+P[0]+'</span><span><b>'+P[1]+'</b><small>Viaje de '+dur(P[2])+', usa '+P[3]+' cajas</small><small>'+nivelP(v,precio(p,now+3e4)>v)+'</small></span></button>';
+  if(ab){const q={p,te:g.te,wa:g.wa,n:P[3]},falta=Math.ceil(P[3]-g.b);
+   h+='<small>Le gusta: '+TEA[P[4]][1]+' y '+WARE[P[5]][1]+' (cada acierto paga +50 %)</small><label>Té'+(g.te===P[4]?' ✓ le gusta':'')+'<select data-s="te">'+opts(tes().map(i=>[i,TEA[i][1]]),g.te)+'</select></label><label>Teaware'+(g.wa===P[5]?' ✓ le gusta':'')+'<select data-s="wa">'+opts(wares().map(j=>[j,WARE[j][1]]),g.wa)+'</select></label><label>Al llegar<select data-s="modo">'+opts([[1,'Vender automáticamente'],[1.25,'Esperar a un precio alto'],[0,'Ya decidiré yo']],g.modo)+'</select></label><button class="go" data-e="'+p+'"'+(falta>0||!libre?' disabled':'')+'>'+(!libre?'No quedan naves libres':falta>0?'Faltan '+falta+' cajas':'Enviar (hoy valdría '+paga(q,v)+' ✨)')+'</button>'}
+  h+='</div>'});
  if(h!==html){html=h;cuerpo.innerHTML=h}}
-cuerpo.onclick=e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.p)enviar(+b.dataset.p);
- if(b.dataset.v){const q=G0().sh[b.dataset.v];if(q&&Date.now()>=q.fin){vender(q,Date.now());pinta()}}};
+cuerpo.onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=G0(),d=b.dataset;
+ if(d.p){const p=+d.p;abierto=abierto===p?-1:p;
+  // preselecciona lo que le gusta, si lo tienes
+  if(abierto>=0){if(tes().includes(PL[p][4]))g.te=PL[p][4];if(wares().includes(PL[p][5]))g.wa=PL[p][5];if(!tes().includes(g.te))g.te=1;if(!wares().includes(g.wa))g.wa=0}
+  pinta()}
+ if(d.e){const antes=g.sh.length;enviar(+d.e);if(g.sh.length>antes){abierto=-1;pinta()}}
+ if(d.v){const q=g.sh[d.v];if(q&&Date.now()>=q.fin){vender(q,Date.now());pinta()}}};
 cuerpo.onchange=e=>{const k=e.target.dataset.s;if(!k)return;G0()[k]=+e.target.value;e.target.blur();save();pinta()};
 tierra.onclick=()=>{document.querySelectorAll('.p').forEach(p=>p.classList.toggle('on',p.id==='h'));scrollTo(0,0)};
+sec.querySelector('#gxC').onclick=()=>$('#nv [data-t=cel]').click();
 
 let abierta=false;
 function abrir(){if(abierta||!s.as)return;abierta=true;sec.hidden=false;
