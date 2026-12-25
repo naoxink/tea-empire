@@ -7,7 +7,10 @@ const PL=[
 ['🔴','Bazar de Marte',3,60,5,1,1],
 ['🪐','Anillos de Saturno',5,90,3,6,1.1],
 ['🌌','Mercado de Orión',60,240,7,2,1.3],
-['✨','Corte de Andrómeda',480,480,8,7,1.6]];
+['✨','Corte de Andrómeda',480,480,8,7,1.6],
+['🌠','Confín del tiempo',1440,480,11,10,2.5]];
+const N=120,MIN=30,VOL=[.05,.07,.08,.11,.14,.18],PROB=[.03,.04,.06,.2,.4,.7];
+const EV=[['Tormenta solar',-1],['Piratas en el cinturón',-1],['Plaga en la bodega',-1],['Fiebre del té en Orión',1],['Atajo por un agujero de gusano',1],['Subasta imperial',1]];
 const MODO=[[0,'Vendo yo'],[1,'Vender al llegar'],[1.25,'Esperar a ×1,25'],[1.5,'Esperar a ×1,5']];
 
 const G0=()=>{const g=s.gal||(s.gal={b:120,t:Date.now(),sh:[],rep:{},te:1,wa:0,modo:1});return g};
@@ -24,32 +27,58 @@ const paga=(q,v)=>Math.max(1,Math.round(q.n/40*v*bonus(q.p,q.te,q.wa)));
 
 const mc=()=>s.cel||{};
 const viaje=p=>PL[p][2]*6e4*(1-.1*((mc().up||{}).ve||0))*((mc().mo||{}).far?.75:1);
-function bodega(){const g=G0(),now=Date.now();g.b=Math.min(CAP,g.b+Math.max(0,now-g.t)/CAJA);g.t=now}
+const ritmo=()=>{const r=Math.min(1,Math.log10((cache.cps||0)+1)/Math.max(1,Math.log10((s.pk||0)+1)));return .7+.6*r**3};
+function bodega(){const g=G0(),now=Date.now();g.b=Math.min(CAP,g.b+Math.max(0,now-g.t)/CAJA*ritmo());g.t=now}
 function enviar(p){const g=G0(),P=PL[p];bodega();
  if(g.sh.length>=huecos()||g.b<P[3])return;
  const te=tes().includes(g.te)?g.te:1,wa=wares().includes(g.wa)?g.wa:0;
- g.b-=P[3];g.sh.push({id:Date.now()+Math.random(),p,te,wa,n:P[3],ini:Date.now(),fin:Date.now()+viaje(p),modo:g.modo,k:0});
+ g.b-=P[3];g.sh.push({id:Date.now()+Math.random(),p,te,wa,n:P[3],ini:Date.now(),fin:Date.now()+viaje(p),modo:g.modo,k:0});fix(g.sh[g.sh.length-1]);
  save();pinta()}
-function vender(q,t){const g=G0(),i=g.sh.indexOf(q);if(i<0)return;
- const v=precio(q.p,t),es=paga(q,v),c=s.cel||(s.cel={});
+const PC={};
+function fix(q){if(!q.seed){q.seed=1+Math.floor(Math.random()*2e9);q.base=precio(q.p,q.ini);q.auto=q.modo===1;q.up=q.modo>1?q.modo:0;q.dn=0;q.k=0}return q}
+// sale de una semilla: avanza igual con el juego cerrado
+function curva(q){if(PC[q.seed])return PC[q.seed];
+ const rn=mb(q.seed),vol=VOL[q.p],ev={},v=[q.base],nota=[];
+ for(let n=0;n<3;n++){const k=20+Math.floor(rn()*95),e=EV[Math.floor(rn()*EV.length)];ev[k]=e;
+  if(rn()<.6)for(let j=k-8;j<k;j++)nota[j]='Se rumorea: '+e[0].toLowerCase();
+  for(let j=k;j<k+10;j++)nota[j]=e[0]+(e[1]>0?' ▲':' ▼')}
+ let x=0;for(let i=1;i<=N;i++){x+=(rn()-.5)*2*vol-.02*x+(ev[i]?ev[i][1]*(vol*3+.15):0);x=Math.max(Math.log(.3),Math.min(Math.log(4),x));v.push(q.base*Math.exp(x))}
+ return PC[q.seed]={v,nota}}
+const idx=q=>Math.max(0,Math.min(N,Math.floor((Date.now()-q.ini)/(q.fin-q.ini)*N)));
+function vender(q,k){const g=G0(),i=g.sh.indexOf(q);if(i<0||k<MIN)return;
+ const v=curva(q).v[k],es=paga(q,v),c=s.cel||(s.cel={});
  g.sh.splice(i,1);c.es=(c.es||0)+es;c.col=c.col||{};
  g.rep[q.p]=(g.rep[q.p]||0)+(PL[q.p][2]<=5?2:1);
  let m=PL[q.p][1]+': vendido a '+xp(v)+', +'+es+' esencia';
- // los tés celestiales exigen vender caro; los 6 raros, además, una ruta larga
- const faltan=[...Array(12).keys()].filter(n=>!c.col[n]&&(n<6||PL[q.p][2]>=60));
- if(v>=1.3&&faltan.length&&Math.random()<(PL[q.p][2]>=60?.3:.04)){c.col[faltan[0]]=1;m+=' y un té celestial nuevo'}
+ const largo=PL[q.p][2]>=60,faltan=[...Array(12).keys()].filter(n=>!c.col[n]&&(n<6||(largo&&v>=2)));
+ if(faltan.length&&Math.random()<PROB[q.p]*k/N){c.col[faltan[0]]=1;m+=' y un té celestial nuevo'}
  toast(m);calc();save()}
-// órdenes automáticas, también con el juego cerrado
 function repetir(q){const g=G0(),P=PL[q.p];bodega();
- if(!(mc().mo||{}).obs||g.b<P[3]||g.sh.length>=huecos())return;
- g.b-=P[3];g.sh.push({...q,id:Date.now()+Math.random(),ini:Date.now(),fin:Date.now()+viaje(q.p),k:0});save()}
-function ordenes(){const now=Date.now();G0().sh.slice().forEach(q=>{if(!q.modo||now<q.fin)return;
- if(q.modo===1){vender(q,q.fin);repetir(q);return}
- for(let t=Math.max(q.fin,q.k);t<=now;t+=1e4)if(precio(q.p,t)>=q.modo){vender(q,t);repetir(q);return}
- q.k=now})}
+ if(!(mc().mo||{}).obs||g.obs===0||g.b<P[3]||g.sh.length>=huecos())return;
+ g.b-=P[3];g.sh.push({p:q.p,te:q.te,wa:q.wa,n:q.n,modo:q.modo,id:Date.now()+Math.random(),ini:Date.now(),fin:Date.now()+viaje(q.p),seed:1+Math.floor(Math.random()*2e9),base:precio(q.p,Date.now()),auto:q.auto,up:q.up,dn:q.dn,k:0});save()}
+// órdenes automáticas: revisa lo recorrido desde la última vez, también con el juego cerrado
+function ordenes(){G0().sh.slice().forEach(q=>{fix(q);const C=curva(q),ya=idx(q);
+ for(let k=Math.max(MIN,q.k||0);k<=ya;k++){const v=C.v[k];if((q.up&&v>=q.up)||(q.dn&&v<=q.dn)||(k===N&&q.auto)){vender(q,k);repetir(q);return}}
+ q.k=ya})}
 
 const css=document.createElement('style');css.textContent=`
 #cel .row:has([data-x^="s"]),#cel h3:has(+.row>[data-x^="s"]),#cel h3:first-of-type,#cel h3:first-of-type+.hint{display:none}
+#gx .fly{background:radial-gradient(1px 1px at 20% 15%,#fff,transparent 2px),radial-gradient(1px 1px at 75% 60%,#fff,transparent 2px),linear-gradient(#14123a,#2b1f52);color:#eee9ff;border:1px solid #c9a0ff80;border-radius:10px;padding:8px;margin-bottom:6px}
+#gx .fly.ok{border-color:#f0d9a0;box-shadow:0 0 10px -2px #f0d9a0}#gx .fh{display:flex;white-space:nowrap;font-variant-numeric:tabular-nums;justify-content:space-between;gap:8px}#gx .fh .gsube{color:#8ff0c8}#gx .fh .gbaja{color:#ff9d9d}
+#gx svg{display:block;width:100%;height:40px;margin:2px 0}#gx .fly .bar{height:4px;margin:2px 0;background:#ffffff1f}#gx .fly .bar i{background:linear-gradient(90deg,#7c5cd6,#f0d9a0)}
+#gx .fly small{display:block;font-size:12px;color:#bdb4e0}#gx .fly .av{color:#f0d9a0}
+#gx .ord{display:flex;gap:6px;margin-top:6px}#gx .ord select{flex:1;min-width:0;padding:5px;background:#14123a;color:#eee9ff;border-color:#c9a0ff80}#gx .ord button{min-height:34px;flex:none;border:0;border-radius:8px;padding:0 10px;background:#c9a0ff;color:#14123a;font-weight:700;font-size:13px}#gx .ord button:disabled{background:#ffffff1f;color:#bdb4e0}
+#cau,#cel .hint:has(+#cau){display:none}
+#gx .pls{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));align-items:start}
+#gx .pl{background:linear-gradient(110deg,color-mix(in srgb,var(--c,#666) 35%,#14123a),#14123a 70%);color:#eee9ff;border:1px solid color-mix(in srgb,var(--c,#666) 60%,transparent);border-radius:10px;padding:6px 8px}
+#gx .pl.ab{box-shadow:0 0 12px -3px var(--c)}#gx .pl.off{border-style:dashed}#gx .pl.off .orb{filter:grayscale(1);opacity:.6}
+#gx .pl .cab{display:flex;align-items:center;gap:8px;color:#eee9ff}
+#gx .orb{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c,#666) 75%,#fff),#14123a 80%)}
+#gx .pm{flex:1;min-width:0}#gx .pm b{display:block;font-size:14px}#gx .pm em{font-style:normal;color:#f0d9a0;font-size:12px}
+#gx .pl small{display:block;font-size:12px;color:#bdb4e0}
+#gx .pr{flex:none;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}#gx .pr.gsube{color:#8ff0c8}#gx .pr.gbaja{color:#ff9d9d}
+#gx .falta{display:flex;align-items:center;gap:8px;margin-top:4px}#gx .falta .bar{flex:1;height:4px;margin:0;background:#ffffff1f}#gx .falta .bar i{background:#f0d9a0}
+#gx .env{margin-top:6px}
 #gx{grid-column:1/-1}
 #gx h3{font:600 15px var(--sf);margin:18px 0 6px}
 #gx .paso{background:var(--no);border-left:3px solid var(--am);border-radius:8px;padding:10px;font-weight:600}
@@ -65,7 +94,7 @@ const css=document.createElement('style');css.textContent=`
 #gx details{margin-top:12px;font-size:13px}#gx summary{font-weight:600;cursor:pointer}
 #gx .bar{height:8px;background:var(--no);border-radius:4px;overflow:hidden;margin:6px 0}#gx .bar i{display:block;height:100%;background:var(--jd)}
 #gx .c.off{border-style:dashed}#gx .c.off .e{filter:grayscale(1);opacity:.6}#gx .c.off .bar i{background:var(--am)}#gx .cab:disabled{cursor:default;color:var(--ink)}
-#gx .pz{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;color:#fff;font-size:13px;font-weight:700;background:#c23b3b}#gx .pz.up{background:#1c7f49}
+#gx .pz{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;color:#fff;font-size:13px;font-weight:700;background:#c23b3b}#gx .pz.gsube{background:#1c7f49}
 #nv.gm [data-t=h],#nv.gm [data-t="t w"],#nv.gm [data-t=u],#nv:not(.gm) [data-t=gx],#nv:not(.gm) [data-t=cel]{display:none!important}
 #nv.gm [data-t=cel]{display:block!important}
 body.gm :is(#gl,#guide,#by){display:none!important}
@@ -75,40 +104,51 @@ const sec=document.createElement('section');sec.className='p';sec.id='gx';sec.hi
 sec.innerHTML='<h2>Galaxia <small id="gxE"></small></h2><div id="gxB"></div><details><summary>Cómo funciona</summary><p>Tu bodega se llena sola de cajas. Envías cajas a un planeta, la nave viaja y al vender ganas esencia ✨.</p><p>Ganas más si llevas lo que le gusta al planeta y si vendes con el precio alto. Cada venta mejora tu reputación allí y abre planetas nuevos.</p></details><button type="button" class="lk" id="gxC">✨ Gastar esencia en mejoras</button>';
 $('main').prepend(sec);
 const cuerpo=sec.querySelector('#gxB');
-const ABRE=[0,0,2,5,10]; // ventas necesarias para abrir cada planeta
+const COLOR=['#b9c4d6','#d9603b','#d9b25f','#5f8fe0','#a98bff','#4fc7b0'];
+const ABRE=[0,0,2,5,10,15]; // ventas necesarias para abrir cada planeta
 const ventas=()=>Object.entries(G0().rep).reduce((a,[p,r])=>a+Math.ceil(r/(PL[p][2]<=5?2:1)),0);
 let html='',abierto=-1;
 const opts=(a,sel)=>a.map(o=>'<option value="'+o[0]+'"'+(o[0]===sel?' selected':'')+'>'+o[1]+'</option>').join('');
 const dur=m=>m<60?m+' min':m/60+' h';
-const nivelP=(v,sube)=>'<span class="pz'+(sube?' up':'')+'">'+(sube?'▲ Sube':'▼ Baja')+' · '+xp(v)+(v>=1.25?' alto':v<=.75?' bajo':'')+'</span>';
+const nivelP=(v,sube)=>'<span class="pz'+(sube?' gsube':'')+'">'+(sube?'▲ Sube':'▼ Baja')+' · '+xp(v)+(v>=1.25?' alto':v<=.75?' bajo':'')+'</span>';
 const barra=r=>'<div class="bar"><i style="width:'+Math.floor(Math.max(0,Math.min(1,r))*100)+'%"></i></div>';
 
+const sel=(k,i,cur,o,label)=>'<select data-o="'+k+'" data-i="'+i+'" aria-label="'+label+'"><option value="0">'+label+': no</option>'+o.map(x=>'<option value="'+x+'"'+(cur===x?' selected':'')+'>'+label+' '+xp(x)+'</option>').join('')+'</select>';
+function grafica(q,k){const C=curva(q),y=m=>(48-Math.log(Math.max(.1,m)/.1)/Math.log(80)*46).toFixed(1),ln=(m,c)=>'<path d="M0 '+y(m)+'H120" stroke="'+c+'" stroke-dasharray="3 3" fill="none" vector-effect="non-scaling-stroke"/>';
+ return'<svg viewBox="0 0 120 50" preserveAspectRatio="none" aria-hidden="true">'+ln(1,'#8886')+(q.up?ln(q.up,'#1c7f49'):'')+(q.dn?ln(q.dn,'#c23b3b'):'')+'<polyline fill="none" stroke="#f0d9a0" stroke-width="2" vector-effect="non-scaling-stroke" points="'+C.v.slice(0,k+1).map((m,i)=>i+','+y(m)).join(' ')+'"/></svg>'}
+function nave(q,i,now){const P=PL[q.p],C=curva(q),k=idx(q),v=C.v[k],ya=k>=N,sube=k>0&&v>=C.v[k-1],vis=C.v.slice(0,k+1),p=Math.min(100,(now-q.ini)/(q.fin-q.ini)*100);
+ return'<div class="fly'+(ya?' ok':'')+'"><div class="fh"><b>'+P[0]+' '+P[1]+'</b><strong class="'+(sube?'gsube':'gbaja')+'">'+xp(v)+' '+(sube?'▲':'▼')+'</strong></div>'+grafica(q,k)+'<div class="bar"><i style="width:'+p+'%"></i></div><small>'+(ya?'Ha llegado':tiempo(q.fin-now))+' · máx. '+xp(Math.max(...vis))+' · mín. '+xp(Math.min(...vis))+(q.auto?' · auto':'')+'</small>'+(!ya&&C.nota[k]?'<small class="av">⚠ '+C.nota[k]+'</small>':'')+'<div class="ord">'+sel('up',i,q.up,[1.25,1.5,2,2.5,3],'Máx.')+sel('dn',i,q.dn,[.5,.8,1],'Mín.')+'<button data-v="'+i+'"'+(k<MIN?' disabled':'')+'>'+(k<MIN?'🔒 25 %':'Vender '+paga(q,v)+' ✨')+'</button></div></div>'}
 function pinta(){if(!s.as)return;const g=G0(),now=Date.now();bodega();
  $('#gxE').textContent='✨ '+f((s.cel&&s.cel.es)||0)+' esencia';
  if(sec.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')return;
- const libre=g.sh.length<huecos(),listas=g.sh.filter(q=>now>=q.fin).length,n=ventas();
+ const libre=g.sh.length<huecos(),listas=g.sh.filter(q=>idx(q)>=N).length,n=ventas();
  let h='<div class="paso">'+(listas?'Tienes una venta lista: pulsa «Vender».':!libre?'Todas tus naves están viajando. Vuelve cuando lleguen.':abierto<0?'Toca un planeta para enviarle una nave.':'Elige la carga y pulsa «Enviar».')+'</div>';
  h+='<h3>Tus naves ('+g.sh.length+' de '+huecos()+' ocupadas)</h3>';
- g.sh.forEach((q,i)=>{const P=PL[q.p],ya=now>=q.fin,v=precio(q.p,now);
-  h+='<div class="c'+(ya?' ok':'')+'"><b>'+P[0]+' '+P[1]+'</b><small>'+(ya?nivelP(v,precio(q.p,now+3e4)>v):'Llega en '+tiempo(q.fin-now))+'</small>'+(ya?'':barra((now-q.ini)/(q.fin-q.ini)))+'<small>'+(q.modo?q.modo===1?'Se venderá sola al llegar':'Se venderá sola cuando el precio llegue a '+xp(q.modo):'La vendes tú cuando quieras')+'</small>'+(ya?'<button class="go" data-v="'+i+'">Vender por '+paga(q,v)+' ✨</button>':'')+'</div>'});
+ g.sh.forEach((q,i)=>{h+=nave(fix(q),i,now)});
  if(!g.sh.length)h+='<small>Ninguna en viaje.</small>';
- h+='<h3>Almacén: '+Math.floor(g.b)+' / '+CAP+' cajas</h3>'+barra(g.b/CAP)+'<p class="hint">'+(g.b>=CAP?'Lleno: envía cajas para que sigan llegando.':'Se llena en '+tiempo((CAP-g.b)*CAJA))+'</p><h3>Planetas</h3>';
- PL.forEach((P,p)=>{if(n<ABRE[p]){if(p===0||n>=ABRE[p-1])h+='<div class="c"><b>🔒 Planeta por descubrir</b><small>Te faltan '+(ABRE[p]-n)+' ventas.</small></div>';return}
-  const v=precio(p,now),falta=Math.ceil(P[3]-g.b),off=falta>0||!libre,ab=abierto===p&&!off;
-  h+='<div class="c'+(ab?' ab':'')+(off?' off':'')+'"><button class="cab" data-p="'+p+'" aria-expanded="'+ab+'"'+(off?' disabled':'')+'><span class="e">'+P[0]+'</span><span><b>'+P[1]+'</b><small>Viaje de '+dur(P[2])+', usa '+P[3]+' cajas</small><small>'+nivelP(v,precio(p,now+3e4)>v)+'</small></span></button>';
-  if(off)h+=(falta>0?barra(g.b/P[3])+'<small>🔒 Faltan '+falta+' cajas · '+tiempo((P[3]-g.b)*CAJA)+'</small>':'<small>🔒 Sin naves libres</small>');
+ const mo=mc().mo||{};
+ if(mo.obs)h+='<button class="lk" data-obs="1">🔭 Observatorio: <b>'+(g.obs===0?'desactivado':'activado')+'</b></button>';
+ if(mo.rel)h+='<label>🕰️ Reloj dinástico<select data-s="reloj">'+opts([[0,'Desactivado'],[1,'Solo con las metas resueltas'],[30,'Metas resueltas o 30 min'],[60,'Metas resueltas o 60 min']],g.reloj||0)+'</select></label>';
+ h+='<h3>Almacén: '+Math.floor(g.b)+' / '+CAP+' cajas</h3>'+barra(g.b/CAP)+'<p class="hint">'+(g.b>=CAP?'Lleno: envía cajas para que sigan llegando.':'Se llena en '+tiempo((CAP-g.b)*CAJA/ritmo()))+' · Tierra '+xp(ritmo())+'</p><h3>Planetas</h3>';
+ h+='<div class="pls">';
+ PL.forEach((P,p)=>{if(n<ABRE[p]){if(p===0||n>=ABRE[p-1])h+='<div class="pl off"><div class="cab"><span class="orb">❔</span><span class="pm"><b>Planeta por descubrir</b><small>Te faltan '+(ABRE[p]-n)+' ventas</small></span></div></div>';return}
+  const v=precio(p,now),sube=precio(p,now+3e4)>v,falta=Math.ceil(P[3]-g.b),off=falta>0||!libre,ab=abierto===p&&!off;
+  h+='<div class="pl'+(off?' off':'')+(ab?' ab':'')+'" style="--c:'+COLOR[p]+'"><button class="cab" data-p="'+p+'" aria-expanded="'+ab+'"'+(off?' disabled':'')+'><span class="orb">'+P[0]+'</span><span class="pm"><b>'+P[1]+(nivel(p)?' <em>★'+nivel(p)+'</em>':'')+'</b><small>⏱ '+dur(P[2])+' · 📦 '+P[3]+' · '+TEA[P[4]][0]+WARE[P[5]][0]+'</small></span><span class="pr '+(sube?'gsube':'gbaja')+'">'+xp(v)+' '+(sube?'▲':'▼')+'</span></button>';
+  if(off)h+=falta>0?'<div class="falta">'+barra(g.b/P[3])+'<small>🔒 '+tiempo((P[3]-g.b)*CAJA/ritmo())+'</small></div>':'<div class="falta"><small>🔒 Sin naves libres</small></div>';
   if(ab){const q={p,te:g.te,wa:g.wa,n:P[3]};
-   h+='<small>Le gusta: '+TEA[P[4]][1]+' y '+WARE[P[5]][1]+' (cada acierto paga +50 %)</small><label>Té'+(g.te===P[4]?' ✓ le gusta':'')+'<select data-s="te">'+opts(tes().map(i=>[i,TEA[i][1]]),g.te)+'</select></label><label>Teaware'+(g.wa===P[5]?' ✓ le gusta':'')+'<select data-s="wa">'+opts(wares().map(j=>[j,WARE[j][1]]),g.wa)+'</select></label><label>Al llegar<select data-s="modo">'+opts([[1,'Vender automáticamente'],[1.25,'Esperar a un precio alto'],[0,'Ya decidiré yo']],g.modo)+'</select></label><button class="go" data-e="'+p+'">Enviar (hoy valdría '+paga(q,v)+' ✨)</button>'}
+   h+='<div class="env"><small>Le gusta: '+TEA[P[4]][1]+' y '+WARE[P[5]][1]+' (+50 % cada uno)</small><div class="ord"><select data-s="te" aria-label="Té">'+opts(tes().map(x=>[x,TEA[x][0]+' '+TEA[x][1]+(x===P[4]?' ✓':'')]),g.te)+'</select><select data-s="wa" aria-label="Teaware">'+opts(wares().map(x=>[x,WARE[x][0]+' '+WARE[x][1]+(x===P[5]?' ✓':'')]),g.wa)+'</select></div><div class="ord"><select data-s="modo" aria-label="Al llegar">'+opts([[1,'Vender al llegar'],[1.25,'Esperar a ×1,25'],[1.5,'Esperar a ×1,5'],[2,'Esperar a ×2'],[0,'Decido yo']],g.modo)+'</select><button data-e="'+p+'">Enviar ≈ '+paga(q,v)+' ✨</button></div></div>'}
   h+='</div>'});
+ h+='</div>';
  if(h!==html){html=h;cuerpo.innerHTML=h}}
 cuerpo.onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=G0(),d=b.dataset;
+ if(d.obs){g.obs=g.obs===0?1:0;save();pinta();return}
  if(d.p){const p=+d.p;abierto=abierto===p?-1:p;
   // preselecciona lo que le gusta, si lo tienes
   if(abierto>=0){if(tes().includes(PL[p][4]))g.te=PL[p][4];if(wares().includes(PL[p][5]))g.wa=PL[p][5];if(!tes().includes(g.te))g.te=1;if(!wares().includes(g.wa))g.wa=0}
   pinta()}
  if(d.e){const antes=g.sh.length;enviar(+d.e);if(g.sh.length>antes){abierto=-1;pinta()}}
- if(d.v){const q=g.sh[d.v];if(q&&Date.now()>=q.fin){vender(q,Date.now());pinta()}}};
-cuerpo.onchange=e=>{const k=e.target.dataset.s;if(!k)return;G0()[k]=+e.target.value;e.target.blur();save();pinta()};
+ if(d.v){const q=g.sh[d.v];if(q&&idx(q)>=MIN){vender(q,idx(q));pinta()}}};
+cuerpo.onchange=e=>{const d=e.target.dataset;if(d.o){const q=G0().sh[d.i];if(q){q[d.o]=+e.target.value;q.k=idx(q)}e.target.blur();save();pinta();return}const k=e.target.dataset.s;if(!k)return;G0()[k]=+e.target.value;e.target.blur();save();pinta()};
 sec.querySelector('#gxC').onclick=()=>$('#nv [data-t=cel]').click();
 
 let abierta=false;
@@ -125,10 +165,25 @@ function abrir(){if(abierta||!s.as)return;abierta=true;sec.hidden=false;
 function liquidar(){const c=s.cel;if(!c||!c.sh||!c.sh.length)return;
  const es=c.sh.reduce((a,q)=>a+([1,2,10,35,100][q.r]||1),0);c.sh.length=0;c.es=(c.es||0)+es;
  toast('Los envíos de Cielo ahora salen desde Galaxia: +'+es+' esencia por los que estaban en ruta');save()}
-function franja(){const t=document.querySelector('header .rk+button');
- if(t&&!t.dataset.gx){t.dataset.gx=1;t.innerHTML='<span>✨ Cielo: mejoras y monumentos</span>'}}
-function tick(){abrir();if(!s.as)return;liquidar();franja();ordenes();pinta();
+function franja(){const t=document.querySelector('header .rk+button');if(!t)return;
+ const l=G0().sh.map(fix);
+ const h=l.length?l.map(q=>{const C=curva(q),k=idx(q),v=C.v[k],up=k>0&&v>=C.v[k-1];return'<span>'+PL[q.p][0]+' <b style="color:'+(up?'#8ff0c8':'#ff9d9d')+'">'+xp(v)+' '+(up?'▲':'▼')+'</b>'+(k>=N?' ✓':C.nota[k]?' ⚠':'')+'</span>'}).join(''):'<span>✨ Cielo: mejoras y monumentos</span>';
+ if(t.dataset.h!==h){t.dataset.h=h;t.innerHTML=h}
+ t.onclick=()=>$('#nv [data-t='+(l.length?'gx':'cel')+']').click()}
+// Reloj: solo funda si merece la pena (+10 % de legado) y sin pisar las metas
+function reloj(){const c=s.cel,g=G0(),X=s.x;
+ if(c&&c.au){if(g.reloj===undefined)g.reloj=1;c.au=0}
+ if(!c||!c.mo||!c.mo.rel||!g.reloj||!X||!X.dst||s.ch||s.chn||s.up.fin||!$('#xm').hidden||!$('#wb').hidden)return;
+ const min=(Date.now()-X.dst)/6e4,hechas=(X.mt||[]).every(t=>t.st);
+ if(min<5||!(hechas||(g.reloj>1&&min>=g.reloj))||pgain()<Math.max(1,Math.ceil(s.lg*.1)))return;
+ const lin=X.lin||'m',dec=X.dec;$('#pb').onclick();
+ const l=$('#xl [data-l="'+lin+'"]');if(l)l.click();
+ const of=[...document.querySelectorAll('#xd [data-d]')].map(b=>b.dataset.d),d=[dec,'eq','ma','te','tw','im'].find(x=>of.includes(x))||of[0],db=$('#xd [data-d="'+d+'"]');
+ if(db)db.click();$('#xok').click();$('#xm').hidden=true}
+// tras fundar, el primer recolector viene puesto: no hace falta el primer clic
+function arranque(){if(!s.ch&&s.dy&&!s.n[0]){s.n[0]=1;calc()}}
+function tick(){abrir();if(!s.as)return;liquidar();arranque();reloj();franja();ordenes();pinta();
  const b=document.querySelector('#nv [data-t=gx]'),g=G0();
- if(b)b.classList.toggle('rdy',g.sh.some(q=>Date.now()>=q.fin))}
+ if(b)b.classList.toggle('rdy',g.sh.some(q=>idx(q)>=N))}
 setInterval(tick,1000);tick();
 })();

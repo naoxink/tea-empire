@@ -5,20 +5,20 @@ const RT=[ // icono, nombre, horas, esencia base, prob. de té, volatilidad
 ['☄️','Travesía del cometa',8,35,.4,.14],['🪐','Odisea galáctica',24,100,.7,.18]];
 const N=120,MIN=30; // puntos de la curva; desde MIN (25 %) se puede vender
 const EV=[['Tormenta solar',-1],['Piratas en el cinturón',-1],['Plaga en la bodega',-1],['Fiebre del té en Orión',1],['Atajo por un agujero de gusano',1],['Subasta imperial',1]];
-const UPC=[['ar','Aroma estelar','Ingresos +25 % por nivel',3,10],['co','Cosecha lunar','Cosecha +100 % por nivel',2,5],['ve','Velas solares','Envíos un 10 % más rápidos por nivel',4,5],['mu','Muelle orbital','+1 cargamento a la vez',10,2]];
+const UPC=[['ar','Aroma estelar','Ingresos +25 % por nivel',10,10],['co','Cosecha lunar','Cosecha +100 % por nivel',6,5],['ve','Velas solares','Envíos un 10 % más rápidos por nivel',15,4],['mu','Muelle orbital','+1 cargamento a la vez',60,2]];
 // los 6 últimos tés solo llegan en las rutas de 24 h y 72 h
 const TE=['Rocío de Selene','Niebla de Orión','Hoja de cometa','Flor de púlsar','Cosecha del eclipse','Primera infusión',
 'Brote de Andrómeda','Escarcha de Plutón','Ámbar de supernova','Néctar de cuásar','Humo del horizonte','Té del último sol'];
 // monumentos celestiales: id, icono, nombre, descripción, coste en esencia
 const MC=[
-['obs','🔭','Observatorio','Vende al llegar y reenvía con las mismas órdenes',60],
-['fue','⛲','Fuente estelar','Recoge cada hoja dorada al instante, con premio entero',90],
-['far','🗼','Faro de cometas','Envíos un 25 % más rápidos',120],
-['rel','🕰️','Reloj dinástico','Funda dinastías solo, con tu último linaje',200]];
+['obs','🔭','Observatorio','Vende al llegar y reenvía con las mismas órdenes',300],
+['fue','⛲','Fuente estelar','Recoge cada hoja dorada al instante, con premio entero',500],
+['far','🗼','Faro de cometas','Envíos un 25 % más rápidos',800],
+['rel','🕰️','Reloj dinástico','Funda dinastías solo, con tu último linaje',1500]];
 const AU=[0,5,15,30,60];
 const cel=()=>{const c=s.cel||(s.cel={});c.es=c.es||0;c.up=c.up||{};c.sh=c.sh||[];c.col=c.col||{};c.mo=c.mo||{};c.au=c.au||0;c.arb=c.arb||0;return c};
 const lv=k=>cel().up[k]||0,ncol=()=>Object.keys(cel().col).length;
-const cost=u=>u[3]*(lv(u[0])+1);
+const cost=u=>Math.round(u[3]*(lv(u[0])+1)**1.6);
 const arbC=()=>Math.ceil(10000*1.5**cel().arb);
 const dur=r=>RT[r][2]*36e5*(1-.1*lv('ve'))*(cel().mo.far?.75:1);
 
