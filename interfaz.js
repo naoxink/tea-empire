@@ -158,7 +158,7 @@ function ui(){
  // aviso de «Nuevo: Teaware» en la pestaña Compras
  nvT.classList.toggle('has-badge',!!s.fl.w&&s.ch!='nw'&&!s.guideVisited.ware&&!s.guideSeen.ware);
  // puntos en las pestañas
- const pg=document.querySelector('.pg'),dyOk=pg&&!pg.hidden&&(pgain()>=1||s.lg>s.sp);
+ const pg=document.querySelector('.pg'),dyOk=pg&&!pg.hidden&&s.lg>s.sp;
  dot(nvU,(s.fl.u&&s.ch!='nu'&&UP.some(u=>!s.up[u[0]]&&s.life>=u[3]*.5&&s.c>=u[3]))||dyOk);
  dot(nvC,s.fl.mix&&!B&&cd<=0&&has);
  // estadísticas (dos veces por segundo)

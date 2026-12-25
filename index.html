@@ -488,6 +488,7 @@ function goal(){const gain=pgain();
  if(s.up.fin)return 'Has completado la Gran Obra del Té: ya puedes ascender (en Mejoras) y ganar estrellas.';
  if(s.chr===1&&!s.fl.orders)return 'Capítulo 2: los pedidos se desbloquean al terminar las introducciones pendientes.';
  if(s.chr<CHAPTERS.length){const c=CHAPTERS[s.chr],value=c[3](),pct=Number.isFinite(value)?Math.round(Math.max(0,Math.min(1,value))*100):0;return s.chr===1?'Capítulo 2: entrega pedidos ('+s.cod+'/10). Progreso '+pct+' % · recompensa '+c[4]+'.':'Capítulo '+(s.chr+1)+': '+c[1]+'. Progreso '+pct+' % · recompensa '+c[4]+'.'}
+ const meta=window.metaGoal&&window.metaGoal();if(meta)return meta;
  if(s.lg>s.sp)return 'Tienes puntos de legado sin gastar: úsalos en Herencia (pestaña Mejoras).';
  if(gain>=1)return 'Ya puedes fundar una dinastía (en Mejoras): reinicias, pero ganas un bonus permanente.';
  if(!s.n[0])return s.c>=15?'Contrata tu primer recolector (pestaña Tés): produce monedas solo, cada segundo.':'Pulsa «Recolectar hojas»: cada clic vende hojas y suma monedas. Con 15 podrás contratar un recolector.';
