@@ -127,6 +127,28 @@ setInterval(()=>{if(!s.as)return;const c=cel();
  if(c.mo.fue&&!$('#gd').hidden)$('#gd').onclick();
  found()},1000);
 
-const d0=draw;draw=function(){d0();cdraw()};
-calc();draw();
+// ---------- tira en la cabecera (sustituye a Cosecha / Legado / Total) ----------
+const tira=document.createElement('button');tira.type='button';tira.hidden=true;
+tira.style.cssText='display:flex;gap:14px;width:100%;margin-top:5px;padding:4px 8px;border:0;border-radius:6px;background:#1b1746;color:#eee9ff;font-size:13px;white-space:nowrap;overflow-x:auto;font-variant-numeric:tabular-nums';
+$('.rk').after(tira);tira.onclick=()=>{nb.click();if(innerWidth>=900)sec.scrollIntoView({block:'start'})};
+st.textContent+='header .st{display:none!important}';
+let th='';
+function tdraw(){const list=s.as?cel().sh.map(fix):[];tira.hidden=!s.as;
+ const h=list.map(q=>{const P=path(q),k=idx(q),v=P.v[k],up=v>=1;
+  return'<span>'+RT[q.r][0]+' <b style="color:'+(up?'#8ff0c8':'#ff9d9d')+'">'+xm(v)+' '+(up?'▲':'▼')+'</b>'+(k>=N?' ✓':P.note[k]?' ⚠':'')+'</span>'}).join('');
+ const t=h||'<span>🚀 Enviar cargamento</span>';if(t!==th){th=t;tira.innerHTML=t}}
+setInterval(tdraw,1000);
+
+// ---------- menú de 4 pestañas: Cosecha, Compras, Mejoras, Progreso ----------
+st.textContent+='nav [data-t=cel],#qm{display:none!important}#h>#mxw{margin:10px 0 0;max-width:none}';
+$('#qm').after($('#mxw'));                       // el taller de mezclas pasa a Cosecha
+$('#nv [data-t=c]').remove();                    // las ceremonias pasan a Progreso
+$('#nv [data-t="e a chp"]').dataset.t='e a chp c';
+GUIDE.find(g=>g[0]=='mix')[5]='h';
+const hb=$('#nv [data-t=h]');
+function menu(){if(s.ch=='nw')$('#mxw').hidden=true;
+ hb.classList.toggle('rdy',!!(s.fl.mix&&s.ch!='nw'&&!ax()&&Date.now()>=s.mcd&&s.n[s.mp[0]]>0&&s.n[NT+s.mp[1]]>0))}
+
+const d0=draw;draw=function(){d0();cdraw();menu()};
+calc();draw();tdraw();menu();
 })();
