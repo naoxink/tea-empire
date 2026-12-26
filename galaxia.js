@@ -1,6 +1,6 @@
 /* Imperio del Té · Galaxia, fase 1 (cargar la última, tras escritorio.js). Se abre con la 1.ª estrella */
 (()=>{
-const CAJA=1e4,CAP=480; // una caja cada 10 s; bodega máxima (80 min)
+const CAJA=1e4,CAP=480,AMP=240,MAXA=10; // una caja cada 10 s; bodega máxima (80 min)
 // icono, planeta, minutos, cajas, té favorito, teaware favorito, multiplicador de pago
 // Para añadir un planeta, copia un bloque y ponlo AL FINAL (la partida guarda la posición).
 // icono, nombre, minutos, cajas (máx. 480), té favorito, teaware favorito, pago, y en {}:
@@ -27,6 +27,7 @@ const EV=[['Tormenta solar',-1],['Piratas en el cinturón',-1],['Plaga en la bod
 const MODO=[[0,'Vendo yo'],[1,'Vender al llegar'],[1.25,'Esperar a ×1,25'],[1.5,'Esperar a ×1,5']];
 
 const G0=()=>{const g=s.gal||(s.gal={b:120,t:Date.now(),sh:[],rep:{},te:1,wa:0,modo:1});return g};
+const nAmp=()=>G0().alm||0,cap=()=>CAP+AMP*nAmp(),precioAmp=()=>Math.round(40*(nAmp()+1)**1.6);
 const huecos=()=>2+((s.cel&&s.cel.up&&s.cel.up.mu)||0);
 const precio=(p,t)=>1+.45*Math.sin(t/24e4+p*2.1)+.25*Math.sin(t/9e4+p*5);
 const xp=v=>'×'+v.toFixed(2).replace('.',',');
@@ -41,7 +42,7 @@ const paga=(q,v)=>Math.max(1,Math.round(q.n/40*v*bonus(q.p,q.te,q.wa)));
 const mc=()=>s.cel||{};
 const viaje=p=>Math.max((PL[p][7].min||0)*6e4,PL[p][2]*6e4*(1-.1*((mc().up||{}).ve||0))*((mc().mo||{}).far?.75:1));
 const ritmo=()=>{const r=Math.min(1,Math.log10((cache.cps||0)+1)/Math.max(1,Math.log10((s.pk||0)+1)));return .7+.6*r**3};
-function bodega(){const g=G0(),now=Date.now();g.b=Math.min(CAP,g.b+Math.max(0,now-g.t)/CAJA*ritmo());g.t=now}
+function bodega(){const g=G0(),now=Date.now();g.b=Math.min(cap(),g.b+Math.max(0,now-g.t)/CAJA*ritmo());g.t=now}
 function enviar(p){const g=G0(),P=PL[p];bodega();
  if(g.sh.length>=huecos()||g.b<P[3])return;
  const te=tes().includes(g.te)?g.te:1,wa=wares().includes(g.wa)?g.wa:0;
@@ -142,7 +143,9 @@ function pinta(){if(!s.as)return;const g=G0(),now=Date.now();bodega();
  const mo=mc().mo||{};
  if(mo.obs)h+='<button class="lk" data-obs="1">🔭 Observatorio: <b>'+(g.obs===0?'desactivado':'activado')+'</b></button>';
  if(mo.rel)h+='<label>🕰️ Reloj dinástico<select data-s="reloj">'+opts([[0,'Desactivado'],[1,'Solo con las metas resueltas'],[30,'Metas resueltas o 30 min'],[60,'Metas resueltas o 60 min']],g.reloj||0)+'</select></label>';
- h+='<h3>Almacén: '+Math.floor(g.b)+' / '+CAP+' cajas</h3>'+barra(g.b/CAP)+'<p class="hint">'+(g.b>=CAP?'Lleno: envía cajas para que sigan llegando.':'Se llena en '+tiempo((CAP-g.b)*CAJA/ritmo()))+' · Tierra '+xp(ritmo())+'</p><h3>Planetas</h3>';
+ h+='<h3>Almacén: '+Math.floor(g.b)+' / '+cap()+' cajas</h3>'+barra(g.b/cap())+'<p class="hint">'+(g.b>=cap()?'Lleno: envía cajas para que sigan llegando.':'Se llena en '+tiempo((cap()-g.b)*CAJA/ritmo()))+' · Tierra '+xp(ritmo())+'</p><h3>Planetas</h3>';
+ const es=(s.cel&&s.cel.es)||0;
+ h=h.replace(/<h3>Planetas<\/h3>$/,'')+(nAmp()<MAXA?'<button class="lk" data-amp="1"'+(es<precioAmp()?' disabled style="opacity:.55"':'')+'>📦 Ampliar almacén +'+AMP+' cajas · '+precioAmp()+' ✨</button>':'<p class="hint">📦 Almacén al máximo.</p>')+'<h3>Planetas</h3>';
  h+='<div class="pls">';
  const prox=Math.min(...ABRE.filter(a=>a>n));
  ORDEN.forEach(p=>{const P=PL[p];if(n<ABRE[p]){if(ABRE[p]===prox)h+='<div class="pl off"><div class="cab"><span class="orb">❔</span><span class="pm"><b>Planeta por descubrir</b><small>Te faltan '+(ABRE[p]-n)+' ventas</small></span></div></div>';return}
@@ -155,6 +158,7 @@ function pinta(){if(!s.as)return;const g=G0(),now=Date.now();bodega();
  h+='</div>';
  if(h!==html){html=h;cuerpo.innerHTML=h}}
 cuerpo.onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=G0(),d=b.dataset;
+ if(d.amp){const c=s.cel||(s.cel={}),p=precioAmp();if(nAmp()<MAXA&&(c.es||0)>=p){bodega();c.es-=p;g.alm=nAmp()+1;save();pinta()}return}
  if(d.obs){g.obs=g.obs===0?1:0;save();pinta();return}
  if(d.p){const p=+d.p;abierto=abierto===p?-1:p;
   // preselecciona lo que le gusta, si lo tienes
