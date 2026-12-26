@@ -116,7 +116,8 @@ const css=document.createElement('style');css.textContent=`
 #gx .pz{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;color:#fff;font-size:13px;font-weight:700;background:#c23b3b}#gx .pz.gsube{background:#1c7f49}
 #nv.gm [data-t=h],#nv.gm [data-t="t w"],#nv.gm [data-t=u],#nv:not(.gm) [data-t=gx],#nv:not(.gm) [data-t=cel]{display:none!important}
 #nv.gm [data-t=cel]{display:block!important}
-body.gm :is(#gl,#guide,#by){display:none!important}
+body.gm :is(#gl,#guide,#by,#mix-status){display:none!important}
+#gx .pl .cab,#gx .pl .cab b{color:#eee9ff!important}
 @media(min-width:900px){body.gm main>#h{display:none!important}body.gm main>:is(#gx,#cel,#e,#a,#c,#chp){grid-column:1/-1!important}main>#gx{grid-column:2/-1}}`;
 document.head.appendChild(css);
 const sec=document.createElement('section');sec.className='p';sec.id='gx';sec.hidden=true;
@@ -136,7 +137,7 @@ const sel=(k,i,cur,o,label)=>'<select data-o="'+k+'" data-i="'+i+'" aria-label="
 function grafica(q,k){const C=curva(q),y=m=>(48-Math.log(Math.max(.1,m)/.1)/Math.log(80)*46).toFixed(1),ln=(m,c)=>'<path d="M0 '+y(m)+'H120" stroke="'+c+'" stroke-dasharray="3 3" fill="none" vector-effect="non-scaling-stroke"/>';
  return'<svg viewBox="0 0 120 50" preserveAspectRatio="none" aria-hidden="true">'+ln(1,'#8886')+(q.up?ln(q.up,'#1c7f49'):'')+(q.dn?ln(q.dn,'#c23b3b'):'')+'<polyline fill="none" stroke="#f0d9a0" stroke-width="2" vector-effect="non-scaling-stroke" points="'+C.v.slice(0,k+1).map((m,i)=>i+','+y(m)).join(' ')+'"/></svg>'}
 function nave(q,i,now){const P=PL[q.p],C=curva(q),k=idx(q),v=C.v[k],ya=k>=N,sube=k>0&&v>=C.v[k-1],vis=C.v.slice(0,k+1),p=Math.min(100,(now-q.ini)/(q.fin-q.ini)*100);
- return'<div class="fly'+(ya?' ok':'')+'"><div class="fh"><b>'+P[0]+' '+P[1]+'</b><strong class="'+(sube?'gsube':'gbaja')+'">'+xp(v)+' '+(sube?'▲':'▼')+'</strong></div>'+grafica(q,k)+'<div class="bar"><i style="width:'+p+'%"></i></div><small>'+(ya?'Ha llegado':tiempo(q.fin-now))+' · máx. '+xp(Math.max(...vis))+' · mín. '+xp(Math.min(...vis))+(q.auto?' · auto':'')+'</small>'+(!ya&&C.nota[k]?'<small class="av">⚠ '+C.nota[k]+'</small>':'')+'<div class="ord">'+sel('up',i,q.up,[1.25,1.5,2,2.5,3],'Máx.')+sel('dn',i,q.dn,[.5,.8,1],'Mín.')+'<button data-v="'+i+'"'+(k<minimo()?' disabled':'')+'>'+(k<minimo()?'🔒 '+(minimo()/N*100)+' %':'Vender '+paga(q,v)+' ✨')+'</button></div></div>'}
+ return'<div class="fly'+(ya?' ok':'')+'"><div class="fh"><b>'+P[0]+' '+P[1]+'</b><strong class="'+(v>=1?'gsube':'gbaja')+'">'+xp(v)+' '+(sube?'▲':'▼')+'</strong></div>'+grafica(q,k)+'<div class="bar"><i style="width:'+p+'%"></i></div><small>'+(ya?'Ha llegado':tiempo(q.fin-now))+' · máx. '+xp(Math.max(...vis))+' · mín. '+xp(Math.min(...vis))+(q.auto?' · auto':'')+'</small>'+(!ya&&C.nota[k]?'<small class="av">⚠ '+C.nota[k]+'</small>':'')+'<div class="ord">'+sel('up',i,q.up,[1.25,1.5,2,2.5,3],'Máx.')+sel('dn',i,q.dn,[.5,.8,1],'Mín.')+'<button data-v="'+i+'"'+(k<minimo()?' disabled':'')+'>'+(k<minimo()?'🔒 '+(minimo()/N*100)+' %':'Vender '+paga(q,v)+' ✨')+'</button></div></div>'}
 function pinta(){if(!s.as)return;const g=G0(),now=Date.now();bodega();
  $('#gxE').textContent='✨ '+f((s.cel&&s.cel.es)||0)+' esencia';
  if(sec.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')return;
@@ -152,7 +153,7 @@ function pinta(){if(!s.as)return;const g=G0(),now=Date.now();bodega();
  const prox=Math.min(...ABRE.filter(a=>a>n));
  ORDEN.forEach(p=>{const P=PL[p];if(n<ABRE[p]){if(ABRE[p]===prox)h+='<div class="pl off"><div class="cab"><span class="orb">❔</span><span class="pm"><b>Planeta por descubrir</b><small>Te faltan '+(ABRE[p]-n)+' ventas</small></span></div></div>';return}
   const v=precio(p,now),sube=precio(p,now+3e4)>v,falta=Math.ceil(P[3]-g.b),off=falta>0||!libre,ab=abierto===p&&!off;
-  h+='<div class="pl'+(off?' off':'')+(ab?' ab':'')+'" style="--c:'+COLOR[p]+'"><button class="cab" data-p="'+p+'" aria-expanded="'+ab+'"'+(off?' disabled':'')+'><span class="orb">'+P[0]+'</span><span class="pm"><b>'+P[1]+(nivel(p)?' <em>★'+nivel(p)+'</em>':'')+'</b><small>⏱ '+dur(P[2])+' · 📦 '+P[3]+' · '+TEA[P[4]][0]+WARE[P[5]][0]+' · 🍵 '+DE[p].filter(tengo).length+'/'+DE[p].length+'</small></span><span class="pr '+(sube?'gsube':'gbaja')+'">'+xp(v)+' '+(sube?'▲':'▼')+'</span></button>';
+  h+='<div class="pl'+(off?' off':'')+(ab?' ab':'')+'" style="--c:'+COLOR[p]+'"><button class="cab" data-p="'+p+'" aria-expanded="'+ab+'"'+(off?' disabled':'')+'><span class="orb">'+P[0]+'</span><span class="pm"><b>'+P[1]+(nivel(p)?' <em>★'+nivel(p)+'</em>':'')+'</b><small>⏱ '+dur(P[2])+' · 📦 '+P[3]+' · '+TEA[P[4]][0]+WARE[P[5]][0]+' · 🍵 '+DE[p].filter(tengo).length+'/'+DE[p].length+'</small></span><span class="pr '+(v>=1?'gsube':'gbaja')+'">'+xp(v)+' '+(sube?'▲':'▼')+'</span></button>';
   if(off)h+=falta>0?'<div class="falta">'+barra(g.b/P[3])+'<small>🔒 '+tiempo((P[3]-g.b)*CAJA/ritmo())+'</small></div>':'<div class="falta"><small>🔒 Sin naves libres</small></div>';
   if(ab){const q={p,...carga(p),n:P[3]};
    h+='<div class="env"><small>Le gusta: '+TEA[P[4]][1]+' y '+WARE[P[5]][1]+' (+50 % cada uno)</small><small>Tés de aquí: '+DE[p].map(x=>tengo(x)?TEC[x]:'❔').join(', ')+'</small><small>Carga: '+TEA[q.te][1]+(q.te===P[4]?' ✓':'')+' y '+WARE[q.wa][1]+(q.wa===P[5]?' ✓':'')+'</small><div class="ord"><select data-s="modo" aria-label="Al llegar">'+opts([[1,'Vender al llegar'],[1.25,'Esperar a ×1,25'],[1.5,'Esperar a ×1,5'],[2,'Esperar a ×2'],[0,'Decido yo']],g.modo)+'</select><button data-e="'+p+'">Enviar ≈ '+paga(q,v)+' ✨</button></div></div>'}
@@ -217,7 +218,7 @@ function liquidar(){const c=s.cel;if(!c||!c.sh||!c.sh.length)return;
  toast('Los envíos de Cielo ahora salen desde Galaxia: +'+es+' esencia por los que estaban en ruta');save()}
 function franja(){const t=document.querySelector('header .rk+button');if(!t)return;
  const l=G0().sh.map(fix);
- const h=l.length?l.map(q=>{const C=curva(q),k=idx(q),v=C.v[k],up=k>0&&v>=C.v[k-1];return'<span>'+PL[q.p][0]+' <b style="color:'+(up?'#8ff0c8':'#ff9d9d')+'">'+xp(v)+' '+(up?'▲':'▼')+'</b>'+(k>=N?' ✓':C.nota[k]?' ⚠':'')+'</span>'}).join(''):'<span>✨ Cielo: mejoras y monumentos</span>';
+ const h=l.length?l.map(q=>{const C=curva(q),k=idx(q),v=C.v[k],up=k>0&&v>=C.v[k-1];const pc=Math.floor(Math.max(0,Math.min(1,(Date.now()-q.ini)/(q.fin-q.ini)))*100);return'<span style="flex:none;min-width:76px;padding-bottom:5px;background:linear-gradient(90deg,#f0d9a0 '+pc+'%,#ffffff33 '+pc+'%) bottom/100% 3px no-repeat">'+PL[q.p][0]+' <b style="color:'+(v>=1?'#8ff0c8':'#ff9d9d')+'">'+xp(v)+' '+(up?'▲':'▼')+'</b>'+(k>=N?' ✓':C.nota[k]?' ⚠':'')+'</span>'}).join(''):'<span>✨ Cielo: mejoras y monumentos</span>';
  if(t.dataset.h!==h){t.dataset.h=h;t.innerHTML=h}
  t.onclick=()=>$('#nv [data-t='+(l.length?'gx':'cel')+']').click()}
 // Reloj: solo funda si merece la pena (+10 % de legado) y sin pisar las metas
