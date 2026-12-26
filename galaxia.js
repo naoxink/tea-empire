@@ -1,6 +1,6 @@
 /* Imperio del Té · Galaxia, fase 1 (cargar la última, tras escritorio.js). Se abre con la 1.ª estrella */
 (()=>{
-const CAJA=1e4,CAP=480,AMP=240,MAXA=10; // una caja cada 10 s; bodega máxima (80 min)
+const CAJA=1e3,CAP=480,AMP=240,MAXA=10; // una caja cada 10 s; bodega máxima (80 min)
 // icono, planeta, minutos, cajas, té favorito, teaware favorito, multiplicador de pago
 // Para añadir un planeta, copia un bloque y ponlo AL FINAL (la partida guarda la posición).
 // icono, nombre, minutos, cajas (máx. 480), té favorito, teaware favorito, pago, y en {}:
@@ -28,7 +28,10 @@ const MODO=[[0,'Vendo yo'],[1,'Vender al llegar'],[1.25,'Esperar a ×1,25'],[1.5
 
 const G0=()=>{const g=s.gal||(s.gal={b:120,t:Date.now(),sh:[],rep:{},te:1,wa:0,modo:1});return g};
 const nAmp=()=>G0().alm||0,cap=()=>CAP+AMP*nAmp(),precioAmp=()=>Math.round(40*(nAmp()+1)**1.6);
-const huecos=()=>2+((s.cel&&s.cel.up&&s.cel.up.mu)||0);
+// monumentos galácticos: id, icono, nombre, efecto, coste
+const MG=[['dq','🛰️','Dique orbital','+1 nave',3000],['cn','🌀','Condensador estelar','Las cajas llegan un 50 % más rápido',6000],['ex','📜','Licencia exprés','Vende desde el 10 % del viaje',10000],['cg','🏛️','Consorcio galáctico','Todos los planetas pagan +50 %',20000]];
+const tieneM=k=>!!(G0().mn||{})[k],minimo=()=>tieneM('ex')?12:MIN;
+const huecos=()=>(tieneM('dq')?1:0)+2+((s.cel&&s.cel.up&&s.cel.up.mu)||0);
 const precio=(p,t)=>1+.45*Math.sin(t/24e4+p*2.1)+.25*Math.sin(t/9e4+p*5);
 const xp=v=>'×'+v.toFixed(2).replace('.',',');
 const nivel=p=>Math.min(10,Math.floor(Math.sqrt((G0().rep[p]||0)/3)));
@@ -37,12 +40,12 @@ const tiempo=ms=>{const x=Math.max(0,Math.ceil(ms/1e3)),h=Math.floor(x/3600),m=M
 const tes=()=>TEA.map((_,i)=>i).filter(i=>i===1||(i>1&&s.n[i]>0));
 const wares=()=>WARE.map((_,j)=>j).filter(j=>j===0||s.n[NT+j]>0);
 const puesto=p=>(G0().po||{})[p]||0,precioPo=p=>Math.round(50*PL[p][6]*1.5**puesto(p));
-function bonus(p,te,wa){return PL[p][6]*(1+.1*puesto(p))*(te===PL[p][4]?1.5:1)*(wa===PL[p][5]?1.5:1)*(1+.03*(te-1+wa))*(1+.05*nivel(p))}
+function bonus(p,te,wa){return PL[p][6]*(tieneM('cg')?1.5:1)*(1+Math.sqrt(PL[p][2])/8)*(1+.1*puesto(p))*(te===PL[p][4]?1.5:1)*(wa===PL[p][5]?1.5:1)*(1+.03*(te-1+wa))*(1+.05*nivel(p))}
 const paga=(q,v)=>Math.max(1,Math.round(q.n/40*v*bonus(q.p,q.te,q.wa)));
 
 const mc=()=>s.cel||{};
 const viaje=p=>Math.max((PL[p][7].min||0)*6e4,PL[p][2]*6e4*(1-.1*((mc().up||{}).ve||0))*((mc().mo||{}).far?.75:1));
-const ritmo=()=>{const r=Math.min(1,Math.log10((cache.cps||0)+1)/Math.max(1,Math.log10((s.pk||0)+1)));return .7+.6*r**3};
+const ritmo=()=>{const r=Math.min(1,Math.log10((cache.cps||0)+1)/Math.max(1,Math.log10((s.pk||0)+1)));return (.7+.6*r**3)*(tieneM('cn')?1.5:1)};
 function carga(p){let m;tes().forEach(te=>wares().forEach(wa=>{const v=bonus(p,te,wa);if(!m||v>m.v)m={te,wa,v}}));return m}
 function bodega(){const g=G0(),now=Date.now();g.b=Math.min(cap(),g.b+Math.max(0,now-g.t)/CAJA*ritmo());g.t=now}
 function enviar(p){const g=G0(),P=PL[p];bodega();
@@ -61,7 +64,7 @@ function curva(q){if(PC[q.seed])return PC[q.seed];
  let x=0;for(let i=1;i<=N;i++){x+=(rn()-.5)*2*vol-.02*x+(ev[i]?ev[i][1]*(vol*3+.15):0);x=Math.max(Math.log(.3),Math.min(Math.log(4),x));v.push(q.base*Math.exp(x))}
  return PC[q.seed]={v,nota}}
 const idx=q=>Math.max(0,Math.min(N,Math.floor((Date.now()-q.ini)/(q.fin-q.ini)*N)));
-function vender(q,k){const g=G0(),i=g.sh.indexOf(q);if(i<0||k<MIN)return;
+function vender(q,k){const g=G0(),i=g.sh.indexOf(q);if(i<0||k<minimo())return;
  const v=curva(q).v[k],es=paga(q,v),c=s.cel||(s.cel={});
  g.sh.splice(i,1);c.es=(c.es||0)+es;c.col=c.col||{};
  g.rep[q.p]=(g.rep[q.p]||0)+(PL[q.p][2]<=5?2:1);
@@ -74,7 +77,7 @@ function repetir(q){const g=G0(),P=PL[q.p];bodega();
  g.b-=P[3];g.sh.push({p:q.p,te:q.te,wa:q.wa,n:q.n,modo:q.modo,id:Date.now()+Math.random(),ini:Date.now(),fin:Date.now()+viaje(q.p),seed:1+Math.floor(Math.random()*2e9),base:precio(q.p,Date.now()),auto:q.auto,up:q.up,dn:q.dn,k:0});save()}
 // órdenes automáticas: revisa lo recorrido desde la última vez, también con el juego cerrado
 function ordenes(){G0().sh.slice().forEach(q=>{fix(q);const C=curva(q),ya=idx(q);
- for(let k=Math.max(MIN,q.k||0);k<=ya;k++){const v=C.v[k];if((q.up&&v>=q.up)||(q.dn&&v<=q.dn)||(k===N&&q.auto)){vender(q,k);repetir(q);return}}
+ for(let k=Math.max(minimo(),q.k||0);k<=ya;k++){const v=C.v[k];if((q.up&&v>=q.up)||(q.dn&&v<=q.dn)||(k===N&&q.auto)){vender(q,k);repetir(q);return}}
  q.k=ya})}
 
 const css=document.createElement('style');css.textContent=`
@@ -133,7 +136,7 @@ const sel=(k,i,cur,o,label)=>'<select data-o="'+k+'" data-i="'+i+'" aria-label="
 function grafica(q,k){const C=curva(q),y=m=>(48-Math.log(Math.max(.1,m)/.1)/Math.log(80)*46).toFixed(1),ln=(m,c)=>'<path d="M0 '+y(m)+'H120" stroke="'+c+'" stroke-dasharray="3 3" fill="none" vector-effect="non-scaling-stroke"/>';
  return'<svg viewBox="0 0 120 50" preserveAspectRatio="none" aria-hidden="true">'+ln(1,'#8886')+(q.up?ln(q.up,'#1c7f49'):'')+(q.dn?ln(q.dn,'#c23b3b'):'')+'<polyline fill="none" stroke="#f0d9a0" stroke-width="2" vector-effect="non-scaling-stroke" points="'+C.v.slice(0,k+1).map((m,i)=>i+','+y(m)).join(' ')+'"/></svg>'}
 function nave(q,i,now){const P=PL[q.p],C=curva(q),k=idx(q),v=C.v[k],ya=k>=N,sube=k>0&&v>=C.v[k-1],vis=C.v.slice(0,k+1),p=Math.min(100,(now-q.ini)/(q.fin-q.ini)*100);
- return'<div class="fly'+(ya?' ok':'')+'"><div class="fh"><b>'+P[0]+' '+P[1]+'</b><strong class="'+(sube?'gsube':'gbaja')+'">'+xp(v)+' '+(sube?'▲':'▼')+'</strong></div>'+grafica(q,k)+'<div class="bar"><i style="width:'+p+'%"></i></div><small>'+(ya?'Ha llegado':tiempo(q.fin-now))+' · máx. '+xp(Math.max(...vis))+' · mín. '+xp(Math.min(...vis))+(q.auto?' · auto':'')+'</small>'+(!ya&&C.nota[k]?'<small class="av">⚠ '+C.nota[k]+'</small>':'')+'<div class="ord">'+sel('up',i,q.up,[1.25,1.5,2,2.5,3],'Máx.')+sel('dn',i,q.dn,[.5,.8,1],'Mín.')+'<button data-v="'+i+'"'+(k<MIN?' disabled':'')+'>'+(k<MIN?'🔒 25 %':'Vender '+paga(q,v)+' ✨')+'</button></div></div>'}
+ return'<div class="fly'+(ya?' ok':'')+'"><div class="fh"><b>'+P[0]+' '+P[1]+'</b><strong class="'+(sube?'gsube':'gbaja')+'">'+xp(v)+' '+(sube?'▲':'▼')+'</strong></div>'+grafica(q,k)+'<div class="bar"><i style="width:'+p+'%"></i></div><small>'+(ya?'Ha llegado':tiempo(q.fin-now))+' · máx. '+xp(Math.max(...vis))+' · mín. '+xp(Math.min(...vis))+(q.auto?' · auto':'')+'</small>'+(!ya&&C.nota[k]?'<small class="av">⚠ '+C.nota[k]+'</small>':'')+'<div class="ord">'+sel('up',i,q.up,[1.25,1.5,2,2.5,3],'Máx.')+sel('dn',i,q.dn,[.5,.8,1],'Mín.')+'<button data-v="'+i+'"'+(k<minimo()?' disabled':'')+'>'+(k<minimo()?'🔒 '+(minimo()/N*100)+' %':'Vender '+paga(q,v)+' ✨')+'</button></div></div>'}
 function pinta(){if(!s.as)return;const g=G0(),now=Date.now();bodega();
  $('#gxE').textContent='✨ '+f((s.cel&&s.cel.es)||0)+' esencia';
  if(sec.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')return;
@@ -161,16 +164,20 @@ function pinta(){if(!s.as)return;const g=G0(),now=Date.now();bodega();
  h+='<button class="lk" data-vpo="1" aria-expanded="'+verPo+'">🏪 Puestos comerciales '+(verPo?'▾':'▸')+'</button>';
  if(verPo)ORDEN.forEach(p=>{if(n<ABRE[p])return;const c=precioPo(p),no=((s.cel&&s.cel.es)||0)<c;
   h+='<div class="row"><span class="e">'+PL[p][0]+'</span><div class="m"><b>'+PL[p][1]+(puesto(p)?'<em>nv. '+puesto(p)+'</em>':'')+'</b><small>Paga +'+puesto(p)*10+' % · siguiente +'+(puesto(p)+1)*10+' %</small></div><button class="bt'+(no?' no':'')+'" data-po="'+p+'">Mejorar<small>'+f(c)+' ✨</small></button></div>'});
+ h+='<h3>Monumentos galácticos</h3>';
+ MG.forEach(m=>{const ya=tieneM(m[0]),no=ya||((s.cel&&s.cel.es)||0)<m[4];
+  h+='<div class="row"><span class="e">'+m[1]+'</span><div class="m"><b>'+m[2]+'</b><small>'+m[3]+'</small></div><button class="bt'+(no?' no':'')+'" data-mg="'+m[0]+'">'+(ya?'Levantado':f(m[4])+' ✨')+'</button></div>'});
  if(h!==html){html=h;cuerpo.innerHTML=h}}
 cuerpo.onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=G0(),d=b.dataset;
  if(d.amp){const c=s.cel||(s.cel={}),p=precioAmp();if(nAmp()<MAXA&&(c.es||0)>=p){bodega();c.es-=p;g.alm=nAmp()+1;save();pinta()}return}
+ if(d.mg){const m=MG.find(x=>x[0]===d.mg),c=s.cel||(s.cel={});if(m&&!tieneM(m[0])&&(c.es||0)>=m[4]){bodega();c.es-=m[4];g.mn=g.mn||{};g.mn[m[0]]=1;toast(m[1]+' '+m[2]+' levantado');save();pinta()}return}
  if(d.vpo){verPo=!verPo;pinta();return}
  if(d.po){const p=+d.po,c=s.cel||(s.cel={}),v=precioPo(p);if((c.es||0)>=v){c.es-=v;g.po=g.po||{};g.po[p]=puesto(p)+1;save();pinta()}return}
  if(d.obs){g.obs=g.obs===0?1:0;save();pinta();return}
  if(d.p){const p=+d.p;abierto=abierto===p?-1:p;
   pinta()}
  if(d.e){const antes=g.sh.length;enviar(+d.e);if(g.sh.length>antes){abierto=-1;pinta()}}
- if(d.v){const q=g.sh[d.v];if(q&&idx(q)>=MIN){vender(q,idx(q));pinta()}}};
+ if(d.v){const q=g.sh[d.v];if(q&&idx(q)>=minimo()){vender(q,idx(q));pinta()}}};
 cuerpo.onchange=e=>{const d=e.target.dataset;if(d.o){const q=G0().sh[d.i];if(q){q[d.o]=+e.target.value;q.k=idx(q)}e.target.blur();save();pinta();return}const k=e.target.dataset.s;if(!k)return;G0()[k]=+e.target.value;e.target.blur();save();pinta()};
 sec.querySelector('#gxC').onclick=()=>$('#nv [data-t=cel]').click();
 
