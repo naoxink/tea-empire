@@ -31,7 +31,7 @@ const nAmp=()=>G0().alm||0,cap=()=>CAP+AMP*nAmp(),precioAmp=()=>Math.round(40*(n
 // monumentos galácticos: id, icono, nombre, efecto, coste
 const MG=[['dq','🛰️','Dique orbital','+1 nave',3000],['cn','🌀','Condensador estelar','Las cajas llegan un 50 % más rápido',6000],['ex','📜','Licencia exprés','Vende desde el 10 % del viaje',10000],['cg','🏛️','Consorcio galáctico','Todos los planetas pagan +50 %',20000]];
 const tieneM=k=>!!(G0().mn||{})[k],minimo=()=>tieneM('ex')?12:MIN;
-const huecos=()=>(tieneM('dq')?1:0)+2+((s.cel&&s.cel.up&&s.cel.up.mu)||0);
+const huecos=()=>(tieneM('dq')?1:0)+((s.am&&s.am.up.nave)?1:0)+2+((s.cel&&s.cel.up&&s.cel.up.mu)||0);
 const precio=(p,t)=>1+.45*Math.sin(t/24e4+p*2.1)+.25*Math.sin(t/9e4+p*5);
 const xp=v=>'×'+v.toFixed(2).replace('.',',');
 const nivel=p=>Math.min(10,Math.floor(Math.sqrt((G0().rep[p]||0)/3)));
@@ -233,7 +233,7 @@ function reloj(){const c=s.cel,g=G0(),X=s.x;
  if(db)db.click();$('#xok').click();$('#xm').hidden=true}
 // tras fundar, el primer recolector viene puesto: no hace falta el primer clic
 function arranque(){if(!s.ch&&s.dy&&!s.n[0]){s.n[0]=1;calc()}}
-function tick(){abrir();if(!s.as)return;liquidar();arranque();reloj();franja();pintaM();ordenes();pinta();
+function tick(){abrir();arranque();reloj();if(!s.as)return;liquidar();franja();pintaM();ordenes();pinta();
  const b=document.querySelector('#nv [data-t=gx]'),g=G0();
  if(b)b.classList.toggle('rdy',g.sh.some(q=>idx(q)>=N))}
 setInterval(tick,1000);tick();
