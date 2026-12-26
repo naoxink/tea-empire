@@ -145,9 +145,6 @@ function pinta(){if(!s.as)return;const g=G0(),now=Date.now();bodega();
  h+='<h3>Tus naves ('+g.sh.length+' de '+huecos()+' ocupadas)</h3>';
  g.sh.forEach((q,i)=>{h+=nave(fix(q),i,now)});
  if(!g.sh.length)h+='<small>Ninguna en viaje.</small>';
- const mo=mc().mo||{};
- if(mo.obs)h+='<button class="lk" data-obs="1">🔭 Observatorio: <b>'+(g.obs===0?'desactivado':'activado')+'</b></button>';
- if(mo.rel)h+='<label>🕰️ Reloj dinástico<select data-s="reloj">'+opts([[0,'Desactivado'],[1,'Solo con las metas resueltas'],[30,'Metas resueltas o 30 min'],[60,'Metas resueltas o 60 min']],g.reloj||0)+'</select></label>';
  h+='<h3>Almacén: '+Math.floor(g.b)+' / '+cap()+' cajas</h3>'+barra(g.b/cap())+'<p class="hint">'+(g.b>=cap()?'Lleno: envía cajas para que sigan llegando.':'Se llena en '+tiempo((cap()-g.b)*CAJA/ritmo()))+' · Tierra '+xp(ritmo())+'</p><h3>Planetas</h3>';
  const es=(s.cel&&s.cel.es)||0;
  h=h.replace(/<h3>Planetas<\/h3>$/,'')+(nAmp()<MAXA?'<button class="lk" data-amp="1"'+(es<precioAmp()?' disabled style="opacity:.55"':'')+'>📦 Ampliar almacén +'+AMP+' cajas · '+precioAmp()+' ✨</button>':'<p class="hint">📦 Almacén al máximo.</p>')+'<h3>Planetas</h3>';
@@ -164,16 +161,11 @@ function pinta(){if(!s.as)return;const g=G0(),now=Date.now();bodega();
  h+='<button class="lk" data-vpo="1" aria-expanded="'+verPo+'">🏪 Puestos comerciales '+(verPo?'▾':'▸')+'</button>';
  if(verPo)ORDEN.forEach(p=>{if(n<ABRE[p])return;const c=precioPo(p),no=((s.cel&&s.cel.es)||0)<c;
   h+='<div class="row"><span class="e">'+PL[p][0]+'</span><div class="m"><b>'+PL[p][1]+(puesto(p)?'<em>nv. '+puesto(p)+'</em>':'')+'</b><small>Paga +'+puesto(p)*10+' % · siguiente +'+(puesto(p)+1)*10+' %</small></div><button class="bt'+(no?' no':'')+'" data-po="'+p+'">Mejorar<small>'+f(c)+' ✨</small></button></div>'});
- h+='<h3>Monumentos galácticos</h3>';
- MG.forEach(m=>{const ya=tieneM(m[0]),no=ya||((s.cel&&s.cel.es)||0)<m[4];
-  h+='<div class="row"><span class="e">'+m[1]+'</span><div class="m"><b>'+m[2]+'</b><small>'+m[3]+'</small></div><button class="bt'+(no?' no':'')+'" data-mg="'+m[0]+'">'+(ya?'Levantado':f(m[4])+' ✨')+'</button></div>'});
  if(h!==html){html=h;cuerpo.innerHTML=h}}
 cuerpo.onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=G0(),d=b.dataset;
  if(d.amp){const c=s.cel||(s.cel={}),p=precioAmp();if(nAmp()<MAXA&&(c.es||0)>=p){bodega();c.es-=p;g.alm=nAmp()+1;save();pinta()}return}
- if(d.mg){const m=MG.find(x=>x[0]===d.mg),c=s.cel||(s.cel={});if(m&&!tieneM(m[0])&&(c.es||0)>=m[4]){bodega();c.es-=m[4];g.mn=g.mn||{};g.mn[m[0]]=1;toast(m[1]+' '+m[2]+' levantado');save();pinta()}return}
  if(d.vpo){verPo=!verPo;pinta();return}
  if(d.po){const p=+d.po,c=s.cel||(s.cel={}),v=precioPo(p);if((c.es||0)>=v){c.es-=v;g.po=g.po||{};g.po[p]=puesto(p)+1;save();pinta()}return}
- if(d.obs){g.obs=g.obs===0?1:0;save();pinta();return}
  if(d.p){const p=+d.p;abierto=abierto===p?-1:p;
   pinta()}
  if(d.e){const antes=g.sh.length;enviar(+d.e);if(g.sh.length>antes){abierto=-1;pinta()}}
@@ -193,6 +185,22 @@ A.push(['gx1','Primer despegue','Vende un cargamento en la galaxia',()=>visitado
 const da=drawA;drawA=function(){da();const l=$('#alist'),ref=l.children[primero];if(!ref)return;
  const t=document.createElement('h3');t.textContent='🌌 Galaxia';t.style.cssText='grid-column:1/-1;font:600 15px var(--sf);margin-top:12px';l.insertBefore(t,ref)};
 lastA=-1;
+const mgx=document.createElement('div');let mh='';
+function ponM(){const a=document.querySelector('#cel [data-x="a"]');if(a&&!mgx.isConnected)a.closest('.row').before(mgx)}
+const celda=(e,t,d,attr,label,no)=>'<div class="row"><span class="e">'+e+'</span><div class="m"><b>'+t+'</b><small>'+d+'</small></div><button class="bt'+(no?' no':'')+'" '+attr+'>'+label+'</button></div>';
+function pintaM(){const g=G0(),mo=mc().mo||{};
+ let h=MG.map(m=>{const ya=tieneM(m[0]);return celda(m[1],m[2],m[3],'data-mg="'+m[0]+'"',ya?'Levantado':f(m[4])+' ✨',ya||(mc().es||0)<m[4])}).join('');
+ if(mo.obs)h+=celda('🔭','Reenvío del Observatorio','Repite cada envío vendido solo','data-obs="1"',g.obs===0?'Desactivado':'Activado',g.obs===0);
+ if(mo.rel)h+='<p class="hint">🕰️ Cuándo funda el Reloj dinástico</p><select id="rlj" aria-label="Reloj dinástico">'+opts([[0,'Desactivado'],[1,'Solo con las metas resueltas'],[30,'Metas resueltas o 30 min'],[60,'Metas resueltas o 60 min']],g.reloj||0)+'</select>';
+ if(h!==mh&&document.activeElement.id!=='rlj'){mh=h;mgx.innerHTML=h}
+ ponM()}
+const celS=$('#cel');
+if(celS){new MutationObserver(ponM).observe(celS,{childList:true});
+ celS.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=G0(),d=b.dataset;
+  if(d.mg){const m=MG.find(x=>x[0]===d.mg),c=s.cel||(s.cel={});if(m&&!tieneM(m[0])&&(c.es||0)>=m[4]){bodega();c.es-=m[4];g.mn=g.mn||{};g.mn[m[0]]=1;toast(m[1]+' '+m[2]+' levantado');save();draw()}}
+  else if(d.obs){g.obs=g.obs===0?1:0;save()}else return;
+  pintaM()});
+ celS.addEventListener('change',e=>{if(e.target.id==='rlj'){G0().reloj=+e.target.value;e.target.blur();save()}})}
 let abierta=false;
 function abrir(){if(abierta||!s.as)return;abierta=true;sec.hidden=false;
  const nav=$('#nv'),btn=t=>nav.querySelector('[data-t="'+t+'"]'),gxb=document.createElement('button'),sw=document.createElement('button');
@@ -224,7 +232,7 @@ function reloj(){const c=s.cel,g=G0(),X=s.x;
  if(db)db.click();$('#xok').click();$('#xm').hidden=true}
 // tras fundar, el primer recolector viene puesto: no hace falta el primer clic
 function arranque(){if(!s.ch&&s.dy&&!s.n[0]){s.n[0]=1;calc()}}
-function tick(){abrir();if(!s.as)return;liquidar();arranque();reloj();franja();ordenes();pinta();
+function tick(){abrir();if(!s.as)return;liquidar();arranque();reloj();franja();pintaM();ordenes();pinta();
  const b=document.querySelector('#nv [data-t=gx]'),g=G0();
  if(b)b.classList.toggle('rdy',g.sh.some(q=>idx(q)>=N))}
 setInterval(tick,1000);tick();
