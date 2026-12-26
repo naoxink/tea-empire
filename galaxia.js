@@ -43,10 +43,11 @@ const paga=(q,v)=>Math.max(1,Math.round(q.n/40*v*bonus(q.p,q.te,q.wa)));
 const mc=()=>s.cel||{};
 const viaje=p=>Math.max((PL[p][7].min||0)*6e4,PL[p][2]*6e4*(1-.1*((mc().up||{}).ve||0))*((mc().mo||{}).far?.75:1));
 const ritmo=()=>{const r=Math.min(1,Math.log10((cache.cps||0)+1)/Math.max(1,Math.log10((s.pk||0)+1)));return .7+.6*r**3};
+function carga(p){let m;tes().forEach(te=>wares().forEach(wa=>{const v=bonus(p,te,wa);if(!m||v>m.v)m={te,wa,v}}));return m}
 function bodega(){const g=G0(),now=Date.now();g.b=Math.min(cap(),g.b+Math.max(0,now-g.t)/CAJA*ritmo());g.t=now}
 function enviar(p){const g=G0(),P=PL[p];bodega();
  if(g.sh.length>=huecos()||g.b<P[3])return;
- const te=tes().includes(g.te)?g.te:1,wa=wares().includes(g.wa)?g.wa:0;
+ const{te,wa}=carga(p);
  g.b-=P[3];g.sh.push({id:Date.now()+Math.random(),p,te,wa,n:P[3],ini:Date.now(),fin:Date.now()+viaje(p),modo:g.modo,k:0});fix(g.sh[g.sh.length-1]);
  save();pinta()}
 const PC={};
@@ -116,7 +117,7 @@ body.gm :is(#gl,#guide,#by){display:none!important}
 @media(min-width:900px){body.gm main>#h{display:none!important}body.gm main>:is(#gx,#cel,#e,#a,#c,#chp){grid-column:1/-1!important}main>#gx{grid-column:2/-1}}`;
 document.head.appendChild(css);
 const sec=document.createElement('section');sec.className='p';sec.id='gx';sec.hidden=true;
-sec.innerHTML='<h2>Galaxia <small id="gxE"></small></h2><div id="gxB"></div><details><summary>Cómo funciona</summary><p>Tu bodega se llena sola de cajas. Envías cajas a un planeta, la nave viaja y al vender ganas esencia ✨.</p><p>Ganas más si llevas lo que le gusta al planeta y si vendes con el precio alto. Cada venta mejora tu reputación allí y abre planetas nuevos.</p></details><button type="button" class="lk" id="gxC">✨ Gastar esencia en mejoras</button>';
+sec.innerHTML='<h2>Galaxia <small id="gxE"></small></h2><div id="gxB"></div><details><summary>Cómo funciona</summary><p>Tu bodega se llena sola de cajas. Envías cajas a un planeta, la nave carga sola tu mejor té y teaware, viaja y al vender ganas esencia ✨.</p><p>Ganas más si tienes en la Tierra lo que le gusta al planeta y si vendes con el precio alto. Cada venta mejora tu reputación allí y abre planetas nuevos.</p></details><button type="button" class="lk" id="gxC">✨ Gastar esencia en mejoras</button>';
 $('main').prepend(sec);
 const cuerpo=sec.querySelector('#gxB');
 const COLOR=PL.map(p=>p[7].color);
@@ -153,8 +154,8 @@ function pinta(){if(!s.as)return;const g=G0(),now=Date.now();bodega();
   const v=precio(p,now),sube=precio(p,now+3e4)>v,falta=Math.ceil(P[3]-g.b),off=falta>0||!libre,ab=abierto===p&&!off;
   h+='<div class="pl'+(off?' off':'')+(ab?' ab':'')+'" style="--c:'+COLOR[p]+'"><button class="cab" data-p="'+p+'" aria-expanded="'+ab+'"'+(off?' disabled':'')+'><span class="orb">'+P[0]+'</span><span class="pm"><b>'+P[1]+(nivel(p)?' <em>★'+nivel(p)+'</em>':'')+'</b><small>⏱ '+dur(P[2])+' · 📦 '+P[3]+' · '+TEA[P[4]][0]+WARE[P[5]][0]+' · 🍵 '+DE[p].filter(tengo).length+'/'+DE[p].length+'</small></span><span class="pr '+(sube?'gsube':'gbaja')+'">'+xp(v)+' '+(sube?'▲':'▼')+'</span></button>';
   if(off)h+=falta>0?'<div class="falta">'+barra(g.b/P[3])+'<small>🔒 '+tiempo((P[3]-g.b)*CAJA/ritmo())+'</small></div>':'<div class="falta"><small>🔒 Sin naves libres</small></div>';
-  if(ab){const q={p,te:g.te,wa:g.wa,n:P[3]};
-   h+='<div class="env"><small>Le gusta: '+TEA[P[4]][1]+' y '+WARE[P[5]][1]+' (+50 % cada uno)</small><small>Tés de aquí: '+DE[p].map(x=>tengo(x)?TEC[x]:'❔').join(', ')+'</small><div class="ord"><select data-s="te" aria-label="Té">'+opts(tes().map(x=>[x,TEA[x][0]+' '+TEA[x][1]+(x===P[4]?' ✓':'')]),g.te)+'</select><select data-s="wa" aria-label="Teaware">'+opts(wares().map(x=>[x,WARE[x][0]+' '+WARE[x][1]+(x===P[5]?' ✓':'')]),g.wa)+'</select></div><div class="ord"><select data-s="modo" aria-label="Al llegar">'+opts([[1,'Vender al llegar'],[1.25,'Esperar a ×1,25'],[1.5,'Esperar a ×1,5'],[2,'Esperar a ×2'],[0,'Decido yo']],g.modo)+'</select><button data-e="'+p+'">Enviar ≈ '+paga(q,v)+' ✨</button></div></div>'}
+  if(ab){const q={p,...carga(p),n:P[3]};
+   h+='<div class="env"><small>Le gusta: '+TEA[P[4]][1]+' y '+WARE[P[5]][1]+' (+50 % cada uno)</small><small>Tés de aquí: '+DE[p].map(x=>tengo(x)?TEC[x]:'❔').join(', ')+'</small><small>Carga: '+TEA[q.te][1]+(q.te===P[4]?' ✓':'')+' y '+WARE[q.wa][1]+(q.wa===P[5]?' ✓':'')+'</small><div class="ord"><select data-s="modo" aria-label="Al llegar">'+opts([[1,'Vender al llegar'],[1.25,'Esperar a ×1,25'],[1.5,'Esperar a ×1,5'],[2,'Esperar a ×2'],[0,'Decido yo']],g.modo)+'</select><button data-e="'+p+'">Enviar ≈ '+paga(q,v)+' ✨</button></div></div>'}
   h+='</div>'});
  h+='</div>';
  h+='<button class="lk" data-vpo="1" aria-expanded="'+verPo+'">🏪 Puestos comerciales '+(verPo?'▾':'▸')+'</button>';
@@ -167,8 +168,6 @@ cuerpo.onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=G0(),
  if(d.po){const p=+d.po,c=s.cel||(s.cel={}),v=precioPo(p);if((c.es||0)>=v){c.es-=v;g.po=g.po||{};g.po[p]=puesto(p)+1;save();pinta()}return}
  if(d.obs){g.obs=g.obs===0?1:0;save();pinta();return}
  if(d.p){const p=+d.p;abierto=abierto===p?-1:p;
-  // preselecciona lo que le gusta, si lo tienes
-  if(abierto>=0){if(tes().includes(PL[p][4]))g.te=PL[p][4];if(wares().includes(PL[p][5]))g.wa=PL[p][5];if(!tes().includes(g.te))g.te=1;if(!wares().includes(g.wa))g.wa=0}
   pinta()}
  if(d.e){const antes=g.sh.length;enviar(+d.e);if(g.sh.length>antes){abierto=-1;pinta()}}
  if(d.v){const q=g.sh[d.v];if(q&&idx(q)>=MIN){vender(q,idx(q));pinta()}}};
