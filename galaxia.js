@@ -1,6 +1,6 @@
 /* Imperio del Té · Galaxia, fase 1 (cargar la última, tras escritorio.js). Se abre con la 1.ª estrella */
 (()=>{
-const CAJA=1e3,CAP=480,AMP=240,MAXA=10; // una caja cada 10 s; bodega máxima (80 min)
+const CAJA=4e3,CAP=480,AMP=240,MAXA=10; // una caja cada 4 s (antes del multiplicador de la Tierra)
 // icono, planeta, minutos, cajas, té favorito, teaware favorito, multiplicador de pago
 // Para añadir un planeta, copia un bloque y ponlo AL FINAL (la partida guarda la posición).
 // icono, nombre, minutos, cajas (máx. 480), té favorito, teaware favorito, pago, y en {}:
@@ -44,10 +44,16 @@ function bonus(p,te,wa){return PL[p][6]*(tieneM('cg')?1.5:1)*(1+Math.sqrt(PL[p][
 const paga=(q,v)=>Math.max(1,Math.round(q.n/40*v*bonus(q.p,q.te,q.wa)));
 
 const mc=()=>s.cel||{};
+const mej=k=>(mc().up||{})[k]||0;
+const seguro=v=>Math.max([0,.6,.7,.8][mej('sg')],v);
+const aviso=(C,k)=>(mej('an')?C.ant:C.nota)[k];
 const viaje=p=>Math.max((PL[p][7].min||0)*6e4,PL[p][2]*6e4*(1-.1*((mc().up||{}).ve||0))*((mc().mo||{}).far?.75:1));
 const ritmo=()=>{const r=Math.min(1,Math.log10((cache.cps||0)+1)/Math.max(1,Math.log10((s.pk||0)+1)));return (.7+.6*r**3)*(tieneM('cn')?1.5:1)};
 function carga(p){let m;tes().forEach(te=>wares().forEach(wa=>{const v=bonus(p,te,wa);if(!m||v>m.v)m={te,wa,v}}));return m}
-function bodega(){const g=G0(),now=Date.now();g.b=Math.min(cap(),g.b+Math.max(0,now-g.t)/CAJA*ritmo());g.t=now}
+function bodega(){const g=G0(),now=Date.now(),t=g.b+Math.max(0,now-g.t)/CAJA*ritmo(),r=[0,30,20,10][mej('rc')];
+ if(r&&t>cap()){g.sob=(g.sob||0)+Math.min(cap(),t-cap());const es=Math.floor(g.sob/r);
+  if(es){g.sob-=es*r;s.cel.es=(s.cel.es||0)+es}}
+ g.b=Math.min(cap(),t);g.t=now}
 function enviar(p){const g=G0(),P=PL[p];bodega();
  if(g.sh.length>=huecos()||g.b<P[3])return;
  const{te,wa}=carga(p);
@@ -57,20 +63,21 @@ const PC={};
 function fix(q){if(!q.seed){q.seed=1+Math.floor(Math.random()*2e9);q.base=precio(q.p,q.ini);q.auto=q.modo===1;q.up=q.modo>1?q.modo:0;q.dn=0;q.k=0}return q}
 // sale de una semilla: avanza igual con el juego cerrado
 function curva(q){if(PC[q.seed])return PC[q.seed];
- const rn=mb(q.seed),vol=VOL[q.p],ev={},v=[q.base],nota=[];
+  const rn=mb(q.seed),vol=VOL[q.p],ev={},v=[q.base],nota=[],ant=[];
  for(let n=0;n<3;n++){const k=20+Math.floor(rn()*95),e=EV[Math.floor(rn()*EV.length)];ev[k]=e;
-  if(rn()<.6)for(let j=k-8;j<k;j++)nota[j]='Se rumorea: '+e[0].toLowerCase();
-  for(let j=k;j<k+10;j++)nota[j]=e[0]+(e[1]>0?' ▲':' ▼')}
+  const r='Se rumorea: '+e[0].toLowerCase(),oye=rn()<.6;
+  for(let j=k-20;j<k;j++){ant[j]=ant[j]||r;if(oye&&j>=k-8)nota[j]=r}
+  for(let j=k;j<k+10;j++)nota[j]=ant[j]=e[0]+(e[1]>0?' ▲':' ▼')}
  let x=0;for(let i=1;i<=N;i++){x+=(rn()-.5)*2*vol-.02*x+(ev[i]?ev[i][1]*(vol*3+.15):0);x=Math.max(Math.log(.3),Math.min(Math.log(4),x));v.push(q.base*Math.exp(x))}
- return PC[q.seed]={v,nota}}
+ return PC[q.seed]={v,nota,ant}}
 const idx=q=>Math.max(0,Math.min(N,Math.floor((Date.now()-q.ini)/(q.fin-q.ini)*N)));
 function vender(q,k){const g=G0(),i=g.sh.indexOf(q);if(i<0||k<minimo())return;
- const v=curva(q).v[k],es=paga(q,v),c=s.cel||(s.cel={});
+ const v=seguro(curva(q).v[k]),es=paga(q,v),c=s.cel||(s.cel={});
  g.sh.splice(i,1);c.es=(c.es||0)+es;c.col=c.col||{};
  g.rep[q.p]=(g.rep[q.p]||0)+(PL[q.p][2]<=5?2:1);
  let m=PL[q.p][1]+': vendido a '+xp(v)+', +'+es+' esencia';
  const faltan=DE[q.p].filter(n=>!c.col[n]);
- if(faltan.length&&Math.random()<PROB[q.p]*k/N*Math.min(1.5,v)){c.col[faltan[0]]=1;m+=' y un té nuevo: '+TEC[faltan[0]]}
+ if(faltan.length&&Math.random()<PROB[q.p]*(1+.2*mej('br'))*k/N*Math.min(1.5,v)){c.col[faltan[0]]=1;m+=' y un té nuevo: '+TEC[faltan[0]]}
  toast(m);calc();save()}
 function repetir(q){const g=G0(),P=PL[q.p];bodega();
  if(!(mc().mo||{}).obs||g.obs===0||g.b<P[3]||g.sh.length>=huecos())return;
@@ -129,7 +136,8 @@ const ABRE=PL.map(p=>p[7].abre); // ventas necesarias para abrir cada planeta
 const ventas=()=>Object.entries(G0().rep).reduce((a,[p,r])=>a+Math.ceil(r/(PL[p][2]<=5?2:1)),0);
 let html='',abierto=-1,verPo=false;
 const opts=(a,sel)=>a.map(o=>'<option value="'+o[0]+'"'+(o[0]===sel?' selected':'')+'>'+o[1]+'</option>').join('');
-const dur=m=>m<60?m+' min':m/60+' h';
+const dur=m=>{const x=Math.round(m*60),h=Math.floor(x/3600),mi=Math.floor(x%3600/60),se=x%60;
+ return h?h+' h'+(mi?' '+mi+' min':''):mi?mi+' min'+(se?' '+se+' s':''):se+' s'};
 const nivelP=(v,sube)=>'<span class="pz'+(sube?' gsube':'')+'">'+(sube?'▲ Sube':'▼ Baja')+' · '+xp(v)+(v>=1.25?' alto':v<=.75?' bajo':'')+'</span>';
 const barra=r=>'<div class="bar"><i style="width:'+Math.floor(Math.max(0,Math.min(1,r))*100)+'%"></i></div>';
 
@@ -137,7 +145,7 @@ const sel=(k,i,cur,o,label)=>'<select data-o="'+k+'" data-i="'+i+'" aria-label="
 function grafica(q,k){const C=curva(q),y=m=>(48-Math.log(Math.max(.1,m)/.1)/Math.log(80)*46).toFixed(1),ln=(m,c)=>'<path d="M0 '+y(m)+'H120" stroke="'+c+'" stroke-dasharray="3 3" fill="none" vector-effect="non-scaling-stroke"/>';
  return'<svg viewBox="0 0 120 50" preserveAspectRatio="none" aria-hidden="true">'+ln(1,'#8886')+(q.up?ln(q.up,'#1c7f49'):'')+(q.dn?ln(q.dn,'#c23b3b'):'')+'<polyline fill="none" stroke="#f0d9a0" stroke-width="2" vector-effect="non-scaling-stroke" points="'+C.v.slice(0,k+1).map((m,i)=>i+','+y(m)).join(' ')+'"/></svg>'}
 function nave(q,i,now){const P=PL[q.p],C=curva(q),k=idx(q),v=C.v[k],ya=k>=N,sube=k>0&&v>=C.v[k-1],vis=C.v.slice(0,k+1),p=Math.min(100,(now-q.ini)/(q.fin-q.ini)*100);
- return'<div class="fly'+(ya?' ok':'')+'"><div class="fh"><b>'+P[0]+' '+P[1]+'</b><strong class="'+(v>=1?'gsube':'gbaja')+'">'+xp(v)+' '+(sube?'▲':'▼')+'</strong></div>'+grafica(q,k)+'<div class="bar"><i style="width:'+p+'%"></i></div><small>'+(ya?'Ha llegado':tiempo(q.fin-now))+' · máx. '+xp(Math.max(...vis))+' · mín. '+xp(Math.min(...vis))+(q.auto?' · auto':'')+'</small>'+(!ya&&C.nota[k]?'<small class="av">⚠ '+C.nota[k]+'</small>':'')+'<div class="ord">'+sel('up',i,q.up,[1.25,1.5,2,2.5,3],'Máx.')+sel('dn',i,q.dn,[.5,.8,1],'Mín.')+'<button data-v="'+i+'"'+(k<minimo()?' disabled':'')+'>'+(k<minimo()?'🔒 '+(minimo()/N*100)+' %':'Vender '+paga(q,v)+' ✨')+'</button></div></div>'}
+ return'<div class="fly'+(ya?' ok':'')+'"><div class="fh"><b>'+P[0]+' '+P[1]+'</b><strong class="'+(v>=1?'gsube':'gbaja')+'">'+xp(v)+' '+(sube?'▲':'▼')+'</strong></div>'+grafica(q,k)+'<div class="bar"><i style="width:'+p+'%"></i></div><small>'+(ya?'Ha llegado':tiempo(q.fin-now))+' · máx. '+xp(Math.max(...vis))+' · mín. '+xp(Math.min(...vis))+(q.auto?' · auto':'')+'</small>'+(!ya&&aviso(C,k)?'<small class="av">⚠ '+aviso(C,k)+'</small>':'')+'<div class="ord">'+sel('up',i,q.up,[1.25,1.5,2,2.5,3],'Máx.')+sel('dn',i,q.dn,[.5,.8,1],'Mín.')+'<button data-v="'+i+'"'+(k<minimo()?' disabled':'')+'>'+(k<minimo()?'🔒 '+(minimo()/N*100)+' %':'Vender '+paga(q,seguro(v))+' ✨')+'</button></div></div>'}
 function pinta(){if(!s.as)return;const g=G0(),now=Date.now();bodega();
  $('#gxE').textContent='✨ '+f((s.cel&&s.cel.es)||0)+' esencia';
  if(sec.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')return;
@@ -153,7 +161,7 @@ function pinta(){if(!s.as)return;const g=G0(),now=Date.now();bodega();
  const prox=Math.min(...ABRE.filter(a=>a>n));
  ORDEN.forEach(p=>{const P=PL[p];if(n<ABRE[p]){if(ABRE[p]===prox)h+='<div class="pl off"><div class="cab"><span class="orb">❔</span><span class="pm"><b>Planeta por descubrir</b><small>Te faltan '+(ABRE[p]-n)+' ventas</small></span></div></div>';return}
   const v=precio(p,now),sube=precio(p,now+3e4)>v,falta=Math.ceil(P[3]-g.b),off=falta>0||!libre,ab=abierto===p&&!off;
-  h+='<div class="pl'+(off?' off':'')+(ab?' ab':'')+'" style="--c:'+COLOR[p]+'"><button class="cab" data-p="'+p+'" aria-expanded="'+ab+'"'+(off?' disabled':'')+'><span class="orb">'+P[0]+'</span><span class="pm"><b>'+P[1]+(nivel(p)?' <em>★'+nivel(p)+'</em>':'')+'</b><small>⏱ '+dur(P[2])+' · 📦 '+P[3]+' · '+TEA[P[4]][0]+WARE[P[5]][0]+' · 🍵 '+DE[p].filter(tengo).length+'/'+DE[p].length+'</small></span><span class="pr '+(v>=1?'gsube':'gbaja')+'">'+xp(v)+' '+(sube?'▲':'▼')+'</span></button>';
+  h+='<div class="pl'+(off?' off':'')+(ab?' ab':'')+'" style="--c:'+COLOR[p]+'"><button class="cab" data-p="'+p+'" aria-expanded="'+ab+'"'+(off?' disabled':'')+'><span class="orb">'+P[0]+'</span><span class="pm"><b>'+P[1]+(nivel(p)?' <em>★'+nivel(p)+'</em>':'')+'</b><small>⏱ '+dur(viaje(p)/6e4)+' · 📦 '+P[3]+' · '+TEA[P[4]][0]+WARE[P[5]][0]+' · 🍵 '+DE[p].filter(tengo).length+'/'+DE[p].length+'</small></span><span class="pr '+(v>=1?'gsube':'gbaja')+'">'+xp(v)+' '+(sube?'▲':'▼')+'</span></button>';
   if(off)h+=falta>0?'<div class="falta">'+barra(g.b/P[3])+'<small>🔒 '+tiempo((P[3]-g.b)*CAJA/ritmo())+'</small></div>':'<div class="falta"><small>🔒 Sin naves libres</small></div>';
   if(ab){const q={p,...carga(p),n:P[3]};
    h+='<div class="env"><small>Le gusta: '+TEA[P[4]][1]+' y '+WARE[P[5]][1]+' (+50 % cada uno)</small><small>Tés de aquí: '+DE[p].map(x=>tengo(x)?TEC[x]:'❔').join(', ')+'</small><small>Carga: '+TEA[q.te][1]+(q.te===P[4]?' ✓':'')+' y '+WARE[q.wa][1]+(q.wa===P[5]?' ✓':'')+'</small><div class="ord"><select data-s="modo" aria-label="Al llegar">'+opts([[1,'Vender al llegar'],[1.25,'Esperar a ×1,25'],[1.5,'Esperar a ×1,5'],[2,'Esperar a ×2'],[0,'Decido yo']],g.modo)+'</select><button data-e="'+p+'">Enviar ≈ '+paga(q,v)+' ✨</button></div></div>'}
@@ -218,7 +226,7 @@ function liquidar(){const c=s.cel;if(!c||!c.sh||!c.sh.length)return;
  toast('Los envíos de Cielo ahora salen desde Galaxia: +'+es+' esencia por los que estaban en ruta');save()}
 function franja(){const t=document.querySelector('header .rk+button');if(!t)return;
  const l=G0().sh.map(fix);
- const h=l.length?l.map(q=>{const C=curva(q),k=idx(q),v=C.v[k],up=k>0&&v>=C.v[k-1];const pc=Math.floor(Math.max(0,Math.min(1,(Date.now()-q.ini)/(q.fin-q.ini)))*100);return'<span style="flex:none;min-width:76px;padding-bottom:5px;background:linear-gradient(90deg,#f0d9a0 '+pc+'%,#ffffff33 '+pc+'%) bottom/100% 3px no-repeat">'+PL[q.p][0]+' <b style="color:'+(v>=1?'#8ff0c8':'#ff9d9d')+'">'+xp(v)+' '+(up?'▲':'▼')+'</b>'+(k>=N?' ✓':C.nota[k]?' ⚠':'')+'</span>'}).join(''):'<span>✨ Cielo: mejoras y monumentos</span>';
+ const h=l.length?l.map(q=>{const C=curva(q),k=idx(q),v=C.v[k],up=k>0&&v>=C.v[k-1];const pc=Math.floor(Math.max(0,Math.min(1,(Date.now()-q.ini)/(q.fin-q.ini)))*100);return'<span style="flex:none;min-width:76px;padding-bottom:5px;background:linear-gradient(90deg,#f0d9a0 '+pc+'%,#ffffff33 '+pc+'%) bottom/100% 3px no-repeat">'+PL[q.p][0]+' <b style="color:'+(v>=1?'#8ff0c8':'#ff9d9d')+'">'+xp(v)+' '+(up?'▲':'▼')+'</b>'+(k>=N?' ✓':aviso(C,k)?' ⚠':'')+'</span>'}).join(''):'<span>✨ Cielo: mejoras y monumentos</span>';
  if(t.dataset.h!==h){t.dataset.h=h;t.innerHTML=h}
  t.onclick=()=>$('#nv [data-t='+(l.length?'gx':'cel')+']').click()}
 // Reloj: solo funda si merece la pena (+10 % de legado) y sin pisar las metas

@@ -5,7 +5,11 @@ const RT=[ // icono, nombre, horas, esencia base, prob. de té, volatilidad
 ['☄️','Travesía del cometa',8,35,.4,.14],['🪐','Odisea galáctica',24,100,.7,.18]];
 const N=120,MIN=30; // puntos de la curva; desde MIN (25 %) se puede vender
 const EV=[['Tormenta solar',-1],['Piratas en el cinturón',-1],['Plaga en la bodega',-1],['Fiebre del té en Orión',1],['Atajo por un agujero de gusano',1],['Subasta imperial',1]];
-const UPC=[['ar','Aroma estelar','Ingresos +25 % por nivel',10,10],['co','Cosecha lunar','Cosecha +100 % por nivel',6,5],['ve','Velas solares','Envíos un 10 % más rápidos por nivel',15,4],['mu','Muelle orbital','+1 cargamento a la vez',60,2]];
+const UPC=[['ar','Aroma estelar','Ingresos +25 % por nivel',10,10],['co','Cosecha lunar','Cosecha +100 % por nivel',6,5],['ve','Velas solares','Envíos un 10 % más rápidos por nivel',15,4],['mu','Muelle orbital','+1 cargamento a la vez',60,2],
+['br','Brújula del catador','+20 % de opción de té celestial por nivel',100,3,'🧭'],
+['rc','Reciclador orbital','Las cajas sobrantes dan esencia: 1 ✨ por cada 30 / 20 / 10',150,3,'♻️'],
+['sg','Seguro de carga','Vendes como mínimo a ×0,6 / 0,7 / 0,8',200,3,'🛡️'],
+['an','Antena de rumores','Todos los eventos se anuncian, y mucho antes',400,1,'🔭']];
 // los 6 últimos tés solo llegan en las rutas de 24 h y 72 h
 const TE=['Rocío de Selene','Niebla de Orión','Hoja de cometa','Flor de púlsar','Cosecha del eclipse','Primera infusión',
 'Brote de Andrómeda','Escarcha de Plutón','Ámbar de supernova','Néctar de cuásar','Humo del horizonte','Té del último sol'];
@@ -68,7 +72,7 @@ function cdraw(){
   h+='<div class="fly" data-s="'+q.seed+'"><div><b>'+r[0]+' '+r[1]+'</b><strong></strong></div><svg viewBox="0 0 120 50" preserveAspectRatio="none" aria-hidden="true"></svg><p></p><div class="bar"><i></i><span>🚀</span></div><small></small><div class="ord">'+sel('u',i,q.up,[1.25,1.5,2,2.5,3],'Vender a')+sel('d',i,q.dn,[.5,.8,1],'Frenar en')+'</div><button class="bt" data-x="g'+i+'"></button></div>'});
  if(!c.sh.length)h+='<p class="hint">No hay cargamentos en camino.</p>';
  if(c.sh.length<slots){h+='<h3>Enviar un cargamento</h3>';RT.forEach((r,i)=>{h+=row(r[0],r[1],left(dur(i))+' · '+r[3]+' esencia base · '+['estable','movida','inquieta','brava','salvaje'][i],'s'+i,'Enviar')})}
- h+='<h3>Mejoras celestiales</h3>'+UPC.map(u=>{const mx=lv(u[0])>=u[4];return row('✨',u[1]+' · nv. '+lv(u[0]),u[2],'u'+u[0],mx?'Máximo':'Coste '+cost(u),mx||c.es<cost(u))}).join('');
+ h+='<h3>Mejoras celestiales</h3>'+UPC.map(u=>{const mx=lv(u[0])>=u[4];return row(u[5]||'✨',u[1]+' · nv. '+lv(u[0]),u[2],'u'+u[0],mx?'Máximo':'Coste '+cost(u),mx||c.es<cost(u))}).join('');
  h+='<h3>Monumentos celestiales</h3>'+MC.map(m=>row(m[1],m[2],m[3],'m'+m[0],c.mo[m[0]]?'Levantado':m[4]+' ✨',c.mo[m[0]]||c.es<m[4])).join('');
  h+=row('🌳','Árbol del mundo · nv. '+c.arb,'Ingresos +2 % por nivel, sin límite','a',f(arbC())+' ◆',s.lg-s.sp<arbC());
  if(c.mo.rel)h+='<p class="hint">Fundar dinastía automáticamente</p><select id="cau" aria-label="Fundar dinastía automáticamente">'+AU.map(m=>'<option value="'+m+'"'+(c.au===m?' selected':'')+'>'+(m?'Cada '+m+' min':'Desactivado')+'</option>').join('')+'</select>';
