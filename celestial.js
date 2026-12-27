@@ -72,7 +72,7 @@ function cdraw(){
   h+='<div class="fly" data-s="'+q.seed+'"><div><b>'+r[0]+' '+r[1]+'</b><strong></strong></div><svg viewBox="0 0 120 50" preserveAspectRatio="none" aria-hidden="true"></svg><p></p><div class="bar"><i></i><span>🚀</span></div><small></small><div class="ord">'+sel('u',i,q.up,[1.25,1.5,2,2.5,3],'Vender a')+sel('d',i,q.dn,[.5,.8,1],'Frenar en')+'</div><button class="bt" data-x="g'+i+'"></button></div>'});
  if(!c.sh.length)h+='<p class="hint">No hay cargamentos en camino.</p>';
  if(c.sh.length<slots){h+='<h3>Enviar un cargamento</h3>';RT.forEach((r,i)=>{h+=row(r[0],r[1],left(dur(i))+' · '+r[3]+' esencia base · '+['estable','movida','inquieta','brava','salvaje'][i],'s'+i,'Enviar')})}
- h+='<h3>Mejoras celestiales</h3>'+UPC.map(u=>{const mx=lv(u[0])>=u[4];return row(u[5]||'✨',u[1]+' · nv. '+lv(u[0]),u[2],'u'+u[0],mx?'Máximo':'Coste '+cost(u),mx||c.es<cost(u))}).join('');
+ h+='<h3>Mejoras celestiales</h3>'+UPC.map(u=>{const mx=lv(u[0])>=u[4];return row(u[5]||'✨',u[1]+' · nv. '+lv(u[0]),u[2],'u'+u[0],mx?'Máximo':f(cost(u))+' ✨',mx||c.es<cost(u))}).join('');
  h+='<h3>Monumentos celestiales</h3>'+MC.map(m=>row(m[1],m[2],m[3],'m'+m[0],c.mo[m[0]]?'Levantado':m[4]+' ✨',c.mo[m[0]]||c.es<m[4])).join('');
  h+=row('🌳','Árbol del mundo · nv. '+c.arb,'Ingresos +2 % por nivel, sin límite','a',f(arbC())+' ◆',s.lg-s.sp<arbC());
  if(c.mo.rel)h+='<p class="hint">Fundar dinastía automáticamente</p><select id="cau" aria-label="Fundar dinastía automáticamente">'+AU.map(m=>'<option value="'+m+'"'+(c.au===m?' selected':'')+'>'+(m?'Cada '+m+' min':'Desactivado')+'</option>').join('')+'</select>';

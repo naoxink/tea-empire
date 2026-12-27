@@ -342,7 +342,7 @@ $('#hl').onclick=e=>{const b=e.target.closest('.bt');if(!b)return;const h=HR.fin
 function drawH(){const av=s.lg-s.sp;$('#hn').textContent=av+' disponible'+(av==1?'':'s');$('#hr').hidden=!(s.lg||s.sp);
  HR.forEach((h,i)=>{const L=s.h[h[0]]||0,r=$('#hl').children[i],c=h[3]+h[4]*L,mx=L>=h[5];
   r.children[1].innerHTML='<b>'+h[1]+(h[5]>1&&L?'<em>nv. '+L+'</em>':'')+'</b><small>'+h[2]+'</small>';
-  const b=r.children[2];b.innerHTML=h[0]=='aut'&&L?(s.au?'Activado':'Desactivado')+'<small>Pulsa para cambiar</small>':mx?'Máximo':'Comprar<small>Coste '+c+' ◆</small>';b.classList.toggle('no',!(h[0]=='aut'&&L)&&(mx||av<c))})}
+  const b=r.children[2];b.innerHTML=h[0]=='aut'&&L?(s.au?'Activado':'Desactivado')+'<small>Pulsa para cambiar</small>':mx?'Máximo':'Comprar<small>'+c+' ◆</small>';b.classList.toggle('no',!(h[0]=='aut'&&L)&&(mx||av<c))})}
 let lastAu=0,bf=0,gdAt=Date.now()+90e3,gdEnd=0;
 function auto(){if(!s.au||!s.h.aut)return;const nv=(s.x&&s.x.nv)||{},fr=.25+.1*(nv.af||0),mx=3+2*(nv.ac||0);
  if(nv.am&&s.fl.u&&s.ch!='nu')UP.forEach(u=>{if(!s.up[u[0]]&&u[0]!='fin'&&s.life>=u[3]*.5&&u[3]<=s.c*fr){s.c-=u[3];s.up[u[0]]=1;calc()}});
@@ -441,7 +441,7 @@ $('#asb').onclick=()=>{if(!s.up.fin)return;const g=asGain();if(!confirm('¿Ascen
  s.as+=g;s.mx=null;s.mcd=0;s.lg=0;s.sp=0;s.h={};s.au=0;s.c=0;s.life=0;s.all=0;s.n=G.map(()=>0);s.up={};s.or=[];s.cod=0;s.chr=0;s.ch='';s.chn='';rk=0;calc();theme();draw();save();toast('Ascensión: +'+g+' ★')};
 function chk(){if(!s.ch)return;const c=CH.find(x=>x[0]==s.ch);if(c&&s.life>=c[3]){s.chd[c[0]]=1;s.ch='';toast('Desafío completado: '+c[1]+' · +10 % ingresos');calc()}}
 function drawX(){const pv=s.n[7]>0||s.pu>=PU[0][2];$('#pu').hidden=!pv;
- if(pv){$('#pun').textContent=f(s.pu)+' años · +'+f(pur()*60)+'/min';[...$('#pul').children].forEach((r,i)=>{const b=r.children[2];b.innerHTML='Usar<small>Coste '+PU[i][2]+' años</small>';b.classList.toggle('no',s.pu<PU[i][2])})}
+ if(pv){$('#pun').textContent=f(s.pu)+' años · +'+f(pur()*60)+'/min';[...$('#pul').children].forEach((r,i)=>{const b=r.children[2];b.innerHTML='Usar<small> '+PU[i][2]+' años</small>';b.classList.toggle('no',s.pu<PU[i][2])})}
  const nc=Object.keys(s.chd).length;$('#chw').hidden=!s.dy;$('#chn').textContent=nc+'/'+CH.length+' · +'+nc*10+' % ingresos';
  CH.forEach((c,i)=>{const d=!!s.chd[c[0]],r=$('#chl').children[i],b=r.children[2];r.children[1].innerHTML='<b>'+c[1]+(d?'<em>✓</em>':'')+'</b><small>'+c[2]+' · meta '+f(c[3])+' · +10 % ingresos</small>';
   b.innerHTML=d?'Completado':s.ch==c[0]?'En curso':s.chn==c[0]?'Elegido<small>Pulsa para quitar</small>':'Aceptar<small>Para la próxima</small>';b.classList.toggle('no',d||s.ch==c[0])});
