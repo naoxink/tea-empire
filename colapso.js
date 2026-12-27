@@ -22,14 +22,14 @@ function aplicar(){
 const c0=calc;calc=function(){c0();const m=2**lv('ing');if(m===1)return;G.forEach(g=>{g.u*=m;g.tot*=m});cache.cps*=m;cache.click*=m};
 
 // s se sustituye antes de recargar, para que el guardado de salida escriba la partida nueva
-function colapsar(){
+function colapsar(espejo){
  if(!listo())return;
- const n=ganancia();
- if(!confirm('¿Colapsar la galaxia? Pierdes TODO menos logros y hojas de antimateria. Ganarás '+n+' hojas. Se guarda una copia de la partida actual.'))return;
+ const n=ganancia()*(espejo?2:1);
+ if(!confirm('¿Colapsar la galaxia? Pierdes TODO menos logros y hojas de antimateria. '+(espejo?'Irás al universo espejo, donde el té caduca. ':'')+'Ganarás '+n+' hojas. Se guarda una copia de la partida actual.'))return;
  save();
  try{localStorage.setItem(COPIA,JSON.stringify(s))}catch(e){toast('No se pudo guardar la copia: colapso cancelado');return}
  const a=am();
- s=Object.assign(fresh(),{ach:s.ach,am:{hojas:a.hojas+n,n:a.n+1,up:a.up}});
+ s=Object.assign(fresh(),{ach:s.ach,am:{hojas:a.hojas+n,n:a.n+1,up:a.up}},espejo?{esp:{fer:0,up:{}}}:{});
  aplicar();save();location.reload()}
 function recuperar(){
  const raw=localStorage.getItem(COPIA);if(!raw||!confirm('¿Volver a la partida de antes del último colapso? Se descarta la actual, incluidas sus hojas.'))return;
@@ -51,14 +51,15 @@ function pinta(){
  const h0=(s.am&&s.am.hojas)||0;
  let h='<h2>Antimateria <small>🍂 '+h0+' hojas · '+((s.am&&s.am.n)||0)+' colapsos</small></h2><small>Para colapsar: tés celestiales '+col()+'/12 · monumentos '+mon()+'/8</small>';
  h+='<button class="op" data-a="abrir"'+(listo()?'':' disabled')+'>💥 Colapsar la galaxia'+(listo()?' (+'+ganancia()+' 🍂)':'')+'</button>';
- if(abierto&&listo())h+='<button class="op" data-a="igual">🔁 Repetir en esta · +'+ganancia()+' 🍂<br>Las reglas de siempre, desde cero</button><button class="op" disabled>🌌 Cambiar de galaxia · doble de hojas<br>Próximamente</button>';
+ if(abierto&&listo())h+='<button class="op" data-a="igual">🔁 Reglas de siempre · +'+ganancia()+' 🍂<br>Desde cero, sin nada nuevo</button><button class="op" data-a="espejo">🌌 Universo espejo · +'+ganancia()*2+' 🍂<br>Desde cero y el té caduca</button>';
  if(s.am&&s.am.n)UPA.forEach(u=>{const l=lv(u[0]),mx=l>=u[5],c=u[4](l),no=mx||h0<c;
   h+='<div class="row"><span class="e">'+u[1]+'</span><div class="m"><b>'+u[2]+(u[5]>1&&l?' <em>nv. '+l+'</em>':'')+'</b><small>'+u[3]+'</small></div><button data-u="'+u[0]+'"'+(no?' disabled':'')+'>'+(mx?'Tuyo':c+' 🍂')+'</button></div>'});
  if(localStorage.getItem(COPIA))h+='<button class="op" data-a="copia">↩️ Recuperar la partida anterior</button>';
  if(h!==html){html=h;box.innerHTML=h}}
 box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const{a,u}=b.dataset;
  if(a==='abrir')abierto=!abierto;
- if(a==='igual')colapsar();
+ if(a==='igual')colapsar(false);
+ if(a==='espejo')colapsar(true);
  if(a==='copia')recuperar();
  if(u){const x=UPA.find(q=>q[0]===u),d=am(),l=lv(u),c=x[4](l);if(l<x[5]&&d.hojas>=c){d.hojas-=c;d.up[u]=l+1;aplicar();calc();save();draw()}}
  pinta()};
