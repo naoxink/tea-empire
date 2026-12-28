@@ -125,6 +125,11 @@ const css=document.createElement('style');css.textContent=`
 #nv.gm [data-t=cel]{display:block!important}
 body.gm :is(#gl,#guide,#by,#mix-status){display:none!important}
 #gx .pl .cab,#gx .pl .cab b{color:#eee9ff!important}
+#gx .fly.ok{border:2px solid #f0d9a0;animation:lista 1.4s ease-in-out infinite alternate}
+#gx .fly .lista{color:#f0d9a0;font-size:13px}
+#gx .fly.ok .ord button{flex:1;min-height:44px;background:#f0d9a0}
+@keyframes lista{from{box-shadow:0 0 4px #f0d9a0}to{box-shadow:0 0 16px #f0d9a0}}
+@media(prefers-reduced-motion:reduce){#gx .fly.ok{animation:none}}
 @media(min-width:900px){body.gm main>#h{display:none!important}body.gm main>:is(#gx,#cel,#e,#a,#c,#chp){grid-column:1/-1!important}main>#gx{grid-column:2/-1}}`;
 document.head.appendChild(css);
 const sec=document.createElement('section');sec.className='p';sec.id='gx';sec.hidden=true;
@@ -145,7 +150,7 @@ const sel=(k,i,cur,o,label)=>'<select data-o="'+k+'" data-i="'+i+'" aria-label="
 function grafica(q,k){const C=curva(q),y=m=>(48-Math.log(Math.max(.1,m)/.1)/Math.log(80)*46).toFixed(1),ln=(m,c)=>'<path d="M0 '+y(m)+'H120" stroke="'+c+'" stroke-dasharray="3 3" fill="none" vector-effect="non-scaling-stroke"/>';
  return'<svg viewBox="0 0 120 50" preserveAspectRatio="none" aria-hidden="true">'+ln(1,'#8886')+(q.up?ln(q.up,'#1c7f49'):'')+(q.dn?ln(q.dn,'#c23b3b'):'')+'<polyline fill="none" stroke="#f0d9a0" stroke-width="2" vector-effect="non-scaling-stroke" points="'+C.v.slice(0,k+1).map((m,i)=>i+','+y(m)).join(' ')+'"/></svg>'}
 function nave(q,i,now){const P=PL[q.p],C=curva(q),k=idx(q),v=C.v[k],ya=k>=N,sube=k>0&&v>=C.v[k-1],vis=C.v.slice(0,k+1),p=Math.min(100,(now-q.ini)/(q.fin-q.ini)*100);
- return'<div class="fly'+(ya?' ok':'')+'"><div class="fh"><b>'+P[0]+' '+P[1]+'</b><strong class="'+(v>=1?'gsube':'gbaja')+'">'+xp(v)+' '+(sube?'▲':'▼')+'</strong></div>'+grafica(q,k)+'<div class="bar"><i style="width:'+p+'%"></i></div><small>'+(ya?'Ha llegado':tiempo(q.fin-now))+' · máx. '+xp(Math.max(...vis))+' · mín. '+xp(Math.min(...vis))+(q.auto?' · auto':'')+'</small>'+(!ya&&aviso(C,k)?'<small class="av">⚠ '+aviso(C,k)+'</small>':'')+'<div class="ord">'+sel('up',i,q.up,[1.25,1.5,2,2.5,3],'Máx.')+sel('dn',i,q.dn,[.5,.8,1],'Mín.')+'<button data-v="'+i+'"'+(k<minimo()?' disabled':'')+'>'+(k<minimo()?'🔒 '+(minimo()/N*100)+' %':'Vender '+paga(q,seguro(v))+' ✨')+'</button></div></div>'}
+ return'<div class="fly'+(ya?' ok':'')+'"><div class="fh"><b>'+P[0]+' '+P[1]+'</b><strong class="'+(v>=1?'gsube':'gbaja')+'">'+xp(v)+' '+(sube?'▲':'▼')+'</strong></div>'+grafica(q,k)+'<div class="bar"><i style="width:'+p+'%"></i></div><small>'+(ya?'<b class="lista">✓ Lista para vender</b>':tiempo(q.fin-now))+' · máx. '+xp(Math.max(...vis))+' · mín. '+xp(Math.min(...vis))+(q.auto?' · auto':'')+'</small>'+(!ya&&aviso(C,k)?'<small class="av">⚠ '+aviso(C,k)+'</small>':'')+'<div class="ord">'+(ya?'':sel('up',i,q.up,[1.25,1.5,2,2.5,3],'Máx.')+sel('dn',i,q.dn,[.5,.8,1],'Mín.'))+'<button data-v="'+i+'"'+(k<minimo()?' disabled':'')+'>'+(k<minimo()?'🔒 '+(minimo()/N*100)+' %':'Vender '+paga(q,seguro(v))+' ✨')+'</button></div></div>'}
 function pinta(){if(!s.as)return;const g=G0(),now=Date.now();bodega();
  $('#gxE').textContent='✨ '+f((s.cel&&s.cel.es)||0)+' esencia';
  if(sec.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')return;
