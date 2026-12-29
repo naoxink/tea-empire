@@ -239,7 +239,9 @@ function reloj(){const c=s.cel,g=G0(),X=s.x;
  if(c&&c.au){if(g.reloj===undefined)g.reloj=1;c.au=0}
  if(!c||!c.mo||!c.mo.rel||!g.reloj||!X||!X.dst||s.ch||s.chn||s.up.fin||!$('#xm').hidden||!$('#wb').hidden)return;
  const min=(Date.now()-X.dst)/6e4,hechas=(X.mt||[]).every(t=>t.st);
- if(min<5||!(hechas||(g.reloj>1&&min>=g.reloj))||pgain()<Math.max(1,Math.ceil(s.lg*.1)))return;
+ // por metas: exige +10 % de legado; por tiempo: basta con ganar algo
+ const porMetas=hechas&&pgain()>=Math.max(1,Math.ceil(s.lg*.1)),porTiempo=g.reloj>1&&min>=g.reloj&&pgain()>=1;
+ if(min<5||!(porMetas||porTiempo))return;
  const lin=X.lin||'m',dec=X.dec;$('#pb').onclick();
  const l=$('#xl [data-l="'+lin+'"]');if(l)l.click();
  const of=[...document.querySelectorAll('#xd [data-d]')].map(b=>b.dataset.d),d=[dec,'eq','ma','te','tw','im'].find(x=>of.includes(x))||of[0],db=$('#xd [data-d="'+d+'"]');
