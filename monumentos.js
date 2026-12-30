@@ -85,7 +85,9 @@ function caravana(raw){const got=[];if(!M().car)return got;const ids=Object.keys
 
 // Ganancia offline con todos los bonus cargados (T0 y EX vienen de index.html)
 if(typeof T0==='number'){const raw=(Date.now()-T0)/1e3,cap=(12+12*(s.h.off||0)+ssum('o'))*3600,off=Math.min(raw,cap);
- if(off>60&&cache.cps>0){const g=cache.cps*off*(M().car?1.5:1),p0=s.pu,got=caravana(raw);
+ if(off>60&&cache.cps>0){const te=s.esp?G.reduce((a,x,i)=>a+(!x.k&&i?x.tot:0),0):0,mc=M().car?1.5:1;
+  if(s.esp)s.esp.off=te*off*mc;
+  const g=(cache.cps-te)*off*mc,p0=s.pu,got=caravana(raw);
   earn(g);if(s.n[7]>0)s.pu=Math.min(120,s.pu+off*pur());calc();
   welcome({off,raw,cap,g,pu:s.pu-p0,ex:EX});
   got.forEach(x=>$('#wbl').insertAdjacentHTML('beforeend','<div class="wr"><span>Caravana</span><b>'+x+'</b></div>'));
