@@ -47,6 +47,31 @@ Con la **Gran Obra del Té** puedes **ascender**. Reinicias monedas, edificios y
 - La Gran Obra cuesta más tras cada Ascensión.
 - La primera estrella abre la **Casa de té celestial**: envíos de 1, 4 o 10 horas que traen esencia para mejoras y, con suerte, tés celestiales.
 
+## Universo espejo
+
+Al **colapsar la galaxia** (Progreso → Antimateria) puedes repetir con las reglas de siempre o ir al **universo espejo**. El espejo da el doble de hojas de antimateria, pero el té caduca.
+
+- Los tés no dan monedas al momento: llenan la reserva de **Té fresco**, en Cosecha. La cosecha manual, el recolector y el teaware pagan como siempre.
+- **Vender** cobra toda la reserva. No toca el tarro.
+- La reserva pierde la mitad cada 10 minutos.
+- Caben 60 segundos de producción de té, más 4 por cada unidad de teaware (máximo 30 minutos). Lo que no cabe se pierde.
+- Cada minuto de producción perdida, por caducar o no caber, da **1 pu-erh** del espejo (distinto de los años de la Cava).
+
+### El tarro sellado
+
+- **Sellar tarro 2 h** mueve té de la reserva al tarro, hasta el 25 % de la capacidad. Solo se puede sellar una vez: no se rellena mientras esté ocupado.
+- Dentro del tarro el té no caduca, también con el juego cerrado.
+- A las 2 h **madura** y vale un 50 % más. Se queda en el tarro, sin caducar, hasta que pulses **Vender tarro maduro**.
+- **Abrir y vender tarro (sin bonus)** cobra antes de tiempo solo su valor, y lo deja libre.
+
+### Mejoras con pu-erh
+
+| Mejora | Efecto | Coste |
+|---|---|---|
+| Venta automática | Vende la reserva sola, también offline, y el tarro al madurar | 30 |
+| Tarro mayor | El tarro admite el 50 % de la capacidad | 20 |
+| Bodega fría (3 niveles) | La mitad se pierde a los 15, 20 y 25 min | 25, 50 y 75 |
+
 ## Consejos
 
 - Si no sabes qué hacer, mira la línea de objetivo bajo la cabecera.

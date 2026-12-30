@@ -21,7 +21,8 @@ function paso(dt,R){const e=E(),T=cache.te;if(dt<=0||!(T>0))return;
  const l=Math.LN2/H(),k=Math.exp(-l*dt),n=Math.min(cap(),e.r*k+R*(1-k)/l);
  e.fer+=Math.max(0,e.r+R*dt-n)/T/60;e.r=n}       // 1 pu-erh por minuto de producción perdida
 function tick(){if(!s.esp){box.hidden=true;return}const e=E(),now=Date.now(),dt=(now-e.t)/1e3;e.t=now;
- if(e.j&&now>=e.fin){e.r+=e.j;e.j=0;toast('El tarro se ha abierto: el té vuelve a caducar')}
+ // tras 2 h el té del tarro ha madurado: no caduca y vale un 50 % más
+ if(e.j&&now>=e.fin){if(lv('auto')){earn(e.j*1.5);e.j=0;toast('Té maduro vendido: +50 %')}else if(e.av!==e.fin){e.av=e.fin;toast('El té del tarro ha madurado')}}
  if(e.off!==undefined){const h=Math.max(1,Math.min(dt,(12+12*(s.h.off||0)+ssum('o'))*3600));paso(h,e.off/h);delete e.off}
  else paso(dt,(cache.te||0)*fm());
  pinta()}
@@ -36,14 +37,14 @@ const set=(el,t)=>{if(el.textContent!==t)el.textContent=t};
 function pinta(){const e=E(),c=cap();box.hidden=false;
  set(h2.firstElementChild,'+'+f(cache.te||0)+'/s · 🟤 '+f(Math.floor(e.fer))+' pu-erh');
  bar.firstChild.style.width=(c?Math.min(100,e.r/c*100):0)+'%';
- set(info,!(cache.te>0||e.r>0||e.j>0)?'🌌 Estás en el universo espejo. Compra tu primer té para empezar a llenar la reserva.':f(e.r)+' / '+f(c)+(e.j?' · tarro: '+f(e.j)+' ('+Math.ceil((e.fin-Date.now())/6e4)+' min)':''));
+ set(info,!(cache.te>0||e.r>0||e.j>0)?'🌌 Estás en el universo espejo. Compra tu primer té para empezar a llenar la reserva.':f(e.r)+' / '+f(c)+(e.j?' · tarro: '+f(e.j)+(Date.now()>=e.fin?' (maduro)':' ('+Math.ceil((e.fin-Date.now())/6e4)+' min)'):''));
  set(btns.children[0],'Vender '+f(e.r));
- set(btns.children[1],e.j?'Abrir y vender tarro':'Sellar tarro 2 h');
+ set(btns.children[1],!e.j?'Sellar tarro 2 h':Date.now()>=e.fin?'Vender tarro maduro '+f(e.j*1.5):'Abrir y vender tarro (sin bonus)');
  UP2.forEach((u,i)=>{const b=shop.children[i].lastChild,l=lv(u[0]),mx=l>=u[4],p=u[3](l);
   set(b,mx?'Máximo':p+' pu-erh');b.classList.toggle('no',mx||e.fer<p)})}
 box.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const e=E(),{a,u}=b.dataset;
  if(a==='vender'&&e.r>0){earn(e.r);e.r=0}
- if(a==='tarro'){if(e.j){earn(e.j);e.j=0}else{const v=Math.min(e.r,capJ());if(v>0){e.r-=v;e.j=v;e.fin=Date.now()+72e5}}}
+ if(a==='tarro'){if(e.j){earn(e.j*(Date.now()>=e.fin?1.5:1));e.j=0}else{const v=Math.min(e.r,capJ());if(v>0){e.r-=v;e.j=v;e.fin=Date.now()+72e5}}}
  if(u){const x=UP2.find(q=>q[0]===u),l=lv(u),p=x[3](l);if(l<x[4]&&e.fer>=p){e.fer-=p;e.up[u]=l+1}}
  save();pinta()};
 calc();draw();tick();
