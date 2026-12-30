@@ -68,7 +68,7 @@ Al **colapsar la galaxia** (Progreso → Antimateria) puedes repetir con las reg
 
 | Mejora | Efecto | Coste |
 |---|---|---|
-| Venta automática | Vende la reserva sola, también offline, y el tarro al madurar | 30 |
+| Venta automática | Vende la reserva sola, también offline, y el tarro al madurar. Púlsala para pausarla y poder llenar el tarro | 30 |
 | Tarro mayor | El tarro admite el 50 % de la capacidad | 20 |
 | Bodega fría (3 niveles) | La mitad se pierde a los 15, 20 y 25 min | 25, 50 y 75 |
 
