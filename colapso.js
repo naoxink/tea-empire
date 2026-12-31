@@ -34,10 +34,10 @@ function colapsar(espejo){
    {pt:s.pt,cl:s.cl,gc:s.gc,gb:s.gb,od:s.od,ach:s.ach,
    am:{hojas:a.hojas+n,n:a.n+1,up:a.up,...hist}},
    espejo?{esp:{fer:0,up:{}}}:{});
- aplicar();save();location.reload()}
+ aplicar();calc();save();location.reload()}
 function recuperar(){
  const raw=localStorage.getItem(COPIA);if(!raw||!confirm('¿Volver a la partida de antes del último colapso? Se descarta la actual, incluidas sus hojas.'))return;
- s=Object.assign(fresh(),JSON.parse(raw));localStorage.removeItem(COPIA);save();location.reload()}
+ s=Object.assign(fresh(),JSON.parse(raw));calc();localStorage.removeItem(COPIA);save();location.reload()}
 
 const st=document.createElement('style');st.textContent=`
 #amw{margin-top:14px;padding:10px;border-radius:10px;background:linear-gradient(135deg,#0d0618,#2a0f4a);color:#efe6ff;border:1px solid #8b4dff}
