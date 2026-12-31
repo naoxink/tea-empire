@@ -96,6 +96,10 @@ const SG=[
 ['Linaje, metas y sellos',[['Linaje actual',()=>{const x=xo();return x.lin?LNN[x.lin]+' nv. '+((x.li||{})[x.lin]||0):'—'}],['Niveles de linaje',()=>sm(xo().li)],['Decreto activo',()=>DCN[xo().dec]||'—'],['Metas de esta dinastía',()=>{const m=xo().mt||[];return m.filter(t=>t.st==1).length+'/'+m.length}],['Sellos disponibles',()=>f(xo().se||0)],['Niveles del árbol de sellos',()=>sm(xo().nv)]]],
 ['Colecciones',[['Logros',()=>Object.keys(s.ach).length+'/'+A.length],['Reliquias',()=>Object.values(rl()).filter(v=>v>0).length+'/'+nrl()],['Niveles de reliquias',()=>sm(rl())+'/'+nrl()*5],['Ceremonias',()=>SETS.reduce((a,x)=>a+sLv(x),0)+'/'+SETS.length*3],['Mezclas descubiertas',()=>Object.keys(s.mk).length+'/'+TEA.length*WARE.length],['Títulos',()=>TI.filter(t=>t.ok()).length+'/'+TI.length]]],
 ['Actividad',[['Pedidos entregados',()=>s.od],['Hojas doradas',()=>s.gc],['Mejor racha de hojas doradas',()=>s.gb],['Años de cava',()=>f(s.pu)]]]];
+if(s.am&&s.am.n)SG.push(['Todos los universos',[
+ ['Monedas totales',()=>f((s.am.all||0)+s.all)],
+ ['Récord de ingresos',()=>f(Math.max(s.am.pk||0,s.pk))+'/s'],
+ ['Dinastías fundadas',()=>(s.am.dy||0)+s.dy]]]);
 const host=document.createElement('div');host.id='sg2';$('#sg').after(host);$('#sg').hidden=true;
 const SV=[];
 SG.forEach((g,gi)=>{const d=document.createElement('div'),h=document.createElement('h2'),grid=document.createElement('div');h.textContent=g[0];grid.className='sg';

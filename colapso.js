@@ -29,7 +29,11 @@ function colapsar(espejo){
  save();
  try{localStorage.setItem(COPIA,JSON.stringify(s))}catch(e){toast('No se pudo guardar la copia: colapso cancelado');return}
  const a=am();
- s=Object.assign(fresh(),{ach:s.ach,am:{hojas:a.hojas+n,n:a.n+1,up:a.up}},espejo?{esp:{fer:0,up:{}}}:{});
+ const hist={all:(a.all||0)+s.all,pk:Math.max(a.pk||0,s.pk),dy:(a.dy||0)+s.dy};
+   s=Object.assign(fresh(),
+   {pt:s.pt,cl:s.cl,gc:s.gc,gb:s.gb,od:s.od,ach:s.ach,
+   am:{hojas:a.hojas+n,n:a.n+1,up:a.up,...hist}},
+   espejo?{esp:{fer:0,up:{}}}:{});
  aplicar();save();location.reload()}
 function recuperar(){
  const raw=localStorage.getItem(COPIA);if(!raw||!confirm('¿Volver a la partida de antes del último colapso? Se descarta la actual, incluidas sus hojas.'))return;
